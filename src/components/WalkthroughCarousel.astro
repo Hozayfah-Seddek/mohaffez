@@ -1,0 +1,472 @@
+---
+import type { Lang } from '../data/i18n';
+
+interface Props {
+  images: string[];
+  title: string;
+  lang: Lang;
+}
+
+const { images, title, lang } = Astro.props;
+const dir = lang === 'ar' ? 'rtl' : 'ltr';
+const prevLabel = lang === 'ar' ? 'الشريحة السابقة' : 'Previous slide';
+const nextLabel = lang === 'ar' ? 'الشريحة التالية' : 'Next slide';
+const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View fullscreen';
+---
+
+<div
+  class="rb-root"
+  data-carousel
+  data-title={title}
+  data-dir={dir}
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={title}
+>
+  <div class="rb-stage">
+    <div class="rb-viewport" dir="ltr" data-draggable="true">
+      {images.map((src, i) => (
+        <div
+          class:list={['rb-slide', { 'rb-slide-active': i === 0 }]}
+          data-slide={i}
+          data-src={src}
+          data-alt={`${title} (${i + 1})`}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} / ${images.length}`}
+        >
+          <div class="rb-card">
+            <img
+              class="rb-image"
+              src={src}
+              alt={`${title} (${i + 1})`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              draggable="false"
+              decoding="async"
+            />
+            <span class="rb-expand-badge" title={expandLabel} aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="rb-controls" dir={dir}>
+      <button type="button" class="rb-arrow" data-prev aria-label={prevLabel}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d={dir === 'rtl' ? 'M9 18l6-6-6-6' : 'M15 18l-6-6 6-6'} />
+        </svg>
+      </button>
+
+      <div class="rb-bars" role="tablist" aria-label="Slide progress">
+        {images.map((_, i) => (
+          <button
+            type="button"
+            class="rb-bar"
+            data-goto={i}
+            aria-label={`${i + 1}`}
+            aria-current={i === 0 ? 'true' : undefined}
+          >
+            <span class="rb-bar-track">
+              <span class="rb-bar-fill" data-fill={i}></span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <button type="button" class="rb-arrow" data-next aria-label={nextLabel}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d={dir === 'rtl' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'} />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STIFFNESS = 150;
+  const DAMPING = 24;
+  const AUTOPLAY_MS = 4500;
+  const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+  const wrap = (v: number, n: number) => ((v % n) + n) % n;
+  const nearest = (off: number, n: number) => wrap(off + n / 2, n) - n / 2;
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const viewport = root.querySelector<HTMLElement>('.rb-viewport');
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const bars = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-goto]'));
+    const fills = Array.from(root.querySelectorAll<HTMLElement>('[data-fill]'));
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]');
+    if (!viewport || slides.length === 0) return;
+
+    const total = slides.length;
+    const isRtl = root.dataset.dir === 'rtl';
+    const allItems = slides.map((s) => ({ src: s.dataset.src || '', alt: s.dataset.alt || '' }));
+
+    let cardWidth = Math.max(240, viewport.clientWidth || 640);
+    let cardHeight = Math.round(clamp(cardWidth * 0.72, 240, 560));
+
+    let p = 0;
+    let v = 0;
+    let target = 0;
+    let shown = 0;
+    let elapsed = 0;
+    let hovered = false;
+    let focused = false;
+    let last = 0;
+    let raf = 0;
+    let drag: { id: number; x: number; p: number; moved: boolean } | null = null;
+    let suppressClick = false;
+
+    function layoutSize() {
+      cardWidth = Math.max(240, viewport!.clientWidth || 640);
+      cardHeight = Math.round(clamp(cardWidth * 0.72, 240, 560));
+      viewport!.style.height = `${cardHeight}px`;
+      for (const s of slides) {
+        s.style.width = `${cardWidth}px`;
+        s.style.height = `${cardHeight}px`;
+      }
+    }
+
+    function updateBars() {
+      const progress = clamp(elapsed / AUTOPLAY_MS, 0, 1);
+      for (let i = 0; i < total; i++) {
+        bars[i].setAttribute('aria-current', i === shown ? 'true' : 'false');
+        slides[i].classList.toggle('rb-slide-active', i === shown);
+        const scale = i < shown ? 1 : i === shown ? progress : 0;
+        fills[i].style.transform = `scaleX(${scale})`;
+      }
+    }
+
+    function apply() {
+      const span = cardWidth + 16;
+      for (let i = 0; i < total; i++) {
+        const offset = nearest(i - p, total);
+        const dist = Math.abs(offset);
+        const x = offset * span;
+        const visible = dist < 1;
+        const layer = 10 - Math.min(9, Math.round(dist * 2));
+        slides[i].style.transform = `translate3d(${x}px, 0, 0) rotateY(${-clamp(offset, -1, 1) * 90}deg)`;
+        slides[i].style.visibility = visible ? 'visible' : 'hidden';
+        slides[i].style.zIndex = String(layer);
+      }
+      updateBars();
+    }
+
+    function isPaused() {
+      const lb = document.getElementById('image-lightbox') as HTMLDialogElement | null;
+      return hovered || focused || Boolean(drag) || document.hidden || Boolean(lb?.open);
+    }
+
+    function wake() {
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+
+    function goTo(index: number) {
+      const goal = wrap(index, total);
+      const diff = nearest(goal - target, total);
+      target += diff;
+      shown = goal;
+      elapsed = 0;
+      wake();
+    }
+
+    function step(delta: number) {
+      target = Math.round(target) + delta;
+      shown = wrap(Math.round(target), total);
+      elapsed = 0;
+      wake();
+    }
+
+    function tick(now: number) {
+      raf = 0;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      let busy = false;
+
+      if (!drag?.moved) {
+        if (reduce) {
+          p = target;
+          v = 0;
+        } else {
+          const steps = Math.ceil(dt * 240);
+          const h = dt / steps;
+          for (let k = 0; k < steps; k++) {
+            v += (STIFFNESS * (target - p) - DAMPING * v) * h;
+            p += v * h;
+          }
+          if (Math.abs(target - p) < 0.0004 && Math.abs(v) < 0.004) {
+            p = target;
+            v = 0;
+          } else {
+            busy = true;
+          }
+        }
+        if (!busy) {
+          target = wrap(Math.round(target), total);
+          p = target;
+        }
+      }
+
+      if (!isPaused()) {
+        elapsed += dt * 1000;
+        if (elapsed >= AUTOPLAY_MS) step(1);
+        busy = true;
+      }
+
+      apply();
+      if (busy) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        last = 0;
+      }
+    }
+
+    new ResizeObserver(() => {
+      layoutSize();
+      apply();
+    }).observe(viewport);
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, p, moved: false };
+      viewport.setPointerCapture(e.pointerId);
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 6) {
+        drag.moved = true;
+        viewport.dataset.dragging = 'true';
+      }
+      if (drag.moved) {
+        p = drag.p - dx / Math.max(200, cardWidth);
+        apply();
+      }
+    });
+
+    function endDrag(e: PointerEvent) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const wasMoved = drag.moved;
+      const dx = e.clientX - drag.x;
+      drag = null;
+      delete viewport!.dataset.dragging;
+      if (wasMoved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 60);
+        if (Math.abs(dx) > cardWidth * 0.16) {
+          step(dx < 0 ? 1 : -1);
+        } else {
+          target = Math.round(p);
+          shown = wrap(target, total);
+          wake();
+        }
+      }
+    }
+
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+
+    slides.forEach((slide, i) => {
+      slide.addEventListener('click', () => {
+        if (suppressClick) return;
+        if (i === shown) {
+          const openLb = (window as unknown as { openMohaffezLightbox?: (items: { src: string; alt: string }[], idx: number) => void }).openMohaffezLightbox;
+          openLb?.(allItems, i);
+        } else {
+          goTo(i);
+        }
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => step(isRtl ? 1 : -1));
+    nextBtn?.addEventListener('click', () => step(isRtl ? -1 : 1));
+    bars.forEach((b, i) => b.addEventListener('click', () => goTo(i)));
+
+    root.addEventListener('mouseenter', () => { hovered = true; });
+    root.addEventListener('mouseleave', () => { hovered = false; wake(); });
+    root.addEventListener('focusin', () => { focused = true; });
+    root.addEventListener('focusout', () => { focused = false; wake(); });
+
+    layoutSize();
+    apply();
+    wake();
+  });
+</script>
+
+<style>
+  .rb-root {
+    margin-top: 1.5rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .rb-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    align-self: stretch;
+    overflow: hidden;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .rb-viewport {
+    position: relative;
+    align-self: stretch;
+    touch-action: pan-y;
+    user-select: none;
+    perspective: 1000px;
+    overflow: visible;
+  }
+
+  .rb-viewport[data-draggable='true'] {
+    cursor: grab;
+  }
+
+  .rb-viewport[data-dragging='true'] {
+    cursor: grabbing;
+  }
+
+  .rb-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    backface-visibility: hidden;
+    will-change: transform;
+    cursor: pointer;
+  }
+
+  .rb-slide-active {
+    cursor: zoom-in;
+  }
+
+  .rb-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--bg-top);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rb-image {
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .rb-expand-badge {
+    position: absolute;
+    bottom: 0.75rem;
+    inset-inline-end: 0.75rem;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 0.55rem;
+    background: rgba(34, 26, 18, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    opacity: 0.88;
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .rb-slide-active:hover .rb-expand-badge {
+    opacity: 1;
+    background: var(--brand-mint);
+    transform: scale(1.06);
+  }
+
+  .rb-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0 0.25rem;
+  }
+
+  .rb-arrow {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    flex: none;
+    cursor: pointer;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    padding: 0;
+    color: var(--text-primary);
+    background: var(--bg-top);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .rb-arrow:hover {
+    background: var(--brand-mint);
+    color: var(--text-on-mint);
+    border-color: var(--brand-mint);
+  }
+
+  .rb-arrow:active {
+    transform: scale(0.92);
+  }
+
+  .rb-bars {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    gap: 0.3rem;
+  }
+
+  .rb-bar {
+    display: flex;
+    height: 1.35rem;
+    flex: 1;
+    align-items: center;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+
+  .rb-bar-track {
+    position: relative;
+    height: 4px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--border-subtle);
+  }
+
+  .rb-bar-fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    background: var(--brand-mint);
+    transform: scaleX(0);
+  }
+</style>

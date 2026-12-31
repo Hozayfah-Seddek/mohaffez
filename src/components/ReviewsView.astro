@@ -1,0 +1,213 @@
+---
+import reviews from '../data/reviews.json';
+import { UI, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const r = UI[lang].reviews;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+---
+
+<div class="stack-lg">
+  <section class="card">
+    <h1>{r.title}</h1>
+    <p class="muted">{r.subtitle}</p>
+
+    <form id="review-form" class="review-form" data-success={r.successMsg} data-error={r.errorMsg}>
+      <h2>{r.formTitle}</h2>
+
+      <div class="field-row">
+        <label class="field">
+          <span>{r.nameLabel}</span>
+          <input type="text" name="name" required maxlength="80" placeholder={r.namePlaceholder} />
+        </label>
+
+        <label class="field">
+          <span>{r.kindLabel}</span>
+          <select name="kind">
+            <option value="review">{r.kindReview}</option>
+            <option value="suggestion">{r.kindSuggestion}</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>{r.messageLabel}</span>
+        <textarea name="message" required rows="4" maxlength="1000" placeholder={r.messagePlaceholder}></textarea>
+      </label>
+
+      {turnstileSiteKey && (
+        <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+      )}
+
+      <div class="form-footer">
+        <button type="submit" class="btn-primary">{r.submitBtn}</button>
+        <p class="mod-note">{r.moderationNote}</p>
+      </div>
+
+      <p id="review-status" class="status-msg" role="status" aria-live="polite" hidden></p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>{r.listTitle}</h2>
+    <div class="reviews-grid">
+      {reviews.map((item) => (
+        <article class="review-card">
+          <strong class="review-author">{item.name}</strong>
+          <p>{item.message}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</div>
+
+{turnstileSiteKey && (
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+)}
+
+<script>
+  const form = document.getElementById('review-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('review-status');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!statusEl) return;
+    const data = Object.fromEntries(new FormData(form).entries());
+    statusEl.hidden = false;
+    statusEl.textContent = '...';
+    statusEl.dataset.state = '';
+
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error('failed');
+      statusEl.textContent = form.dataset.success || 'Sent!';
+      statusEl.dataset.state = 'ok';
+      form.reset();
+    } catch {
+      statusEl.textContent = form.dataset.error || 'Error';
+      statusEl.dataset.state = 'err';
+    }
+  });
+</script>
+
+<style>
+  .stack-lg {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .muted {
+    color: var(--text-secondary);
+  }
+
+  .review-form {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .field-row {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-weight: 600;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-top);
+    font-weight: 400;
+  }
+
+  .form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .mod-note {
+    margin: 0;
+    font-size: 0.88em;
+    color: var(--text-secondary);
+  }
+
+  .status-msg {
+    margin: 0;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+  }
+
+  .status-msg[data-state="ok"] {
+    background: var(--bg-mint-subtle);
+    color: var(--brand-mint);
+    border: 1px solid var(--brand-mint);
+  }
+
+  .status-msg[data-state="err"] {
+    background: var(--bg-wood-subtle);
+    color: var(--accent-wood);
+    border: 1px solid var(--accent-wood);
+  }
+
+  .reviews-grid {
+    margin-top: 1rem;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+
+  .review-card {
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 180ms ease, transform 200ms var(--ease-out-quart), box-shadow 200ms ease;
+  }
+
+  .review-card:hover {
+    border-color: var(--accent-wood);
+    box-shadow: var(--shadow-lift);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .review-card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .review-author {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: var(--accent-wood);
+  }
+
+  .review-card p {
+    margin: 0;
+  }
+</style>

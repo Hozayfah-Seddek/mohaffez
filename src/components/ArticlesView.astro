@@ -1,0 +1,128 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { UI, type Lang } from '../data/i18n';
+import WalkthroughCarousel from './WalkthroughCarousel.astro';
+import ArticleWheel from './ArticleWheel.astro';
+
+interface Props {
+  lang: Lang;
+  articles: CollectionEntry<'articles'>[];
+  active: CollectionEntry<'articles'>;
+}
+
+const { lang, articles, active } = Astro.props;
+const t = UI[lang].articles;
+const { Content } = await render(active);
+const basePath = lang === 'ar' ? '/articles' : '/en/articles';
+const slides = Array.from({ length: 18 }, (_, i) => `/media/slide-${String(i + 1).padStart(2, '0')}.png`);
+---
+
+<div class="articles-layout">
+  <article class="card article-body">
+    <header class="article-header">
+      {active.data.order === 1 && (
+        <div class="article-meta">
+          <span class="badge-cyan">{t.latestBadge}</span>
+        </div>
+      )}
+      <h1>{active.data.title}</h1>
+      {active.data.summary && <p class="article-summary">{active.data.summary}</p>}
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {active.data.showExplainGallery && (
+      <WalkthroughCarousel images={slides} title={active.data.title} lang={lang} />
+    )}
+  </article>
+
+  <!-- Opposite side of main side nav: 3D Mechanical Drum Selector -->
+  <ArticleWheel
+    lang={lang}
+    title={t.railTitle}
+    articles={articles}
+    activeSlug={active.data.slugKey}
+    basePath={basePath}
+  />
+</div>
+
+<style>
+  .articles-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 72rem) {
+    .articles-layout {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 2.25rem;
+    }
+  }
+
+  .article-body {
+    min-width: 0;
+    flex: 1;
+    padding: 1.75rem;
+    view-transition-name: article-content;
+  }
+
+  .article-header {
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .badge-cyan {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent-cyan-bg);
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  .article-summary {
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .prose :global(h2) {
+    margin-top: 1.75rem;
+    color: var(--accent-wood);
+  }
+
+  .prose :global(ul) {
+    padding-inline-start: 1.35rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .prose :global(blockquote) {
+    margin-block: 1.25rem;
+    margin-inline: 0;
+    padding: 0.9rem 1.2rem;
+    border-inline-start: 4px solid var(--accent-wood);
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+  }
+
+  .prose :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

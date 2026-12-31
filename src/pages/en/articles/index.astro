@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticlesView from '../../../components/ArticlesView.astro';
+
+const articles = (await getCollection('articles', (a) => a.data.lang === 'en')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const latest = articles[0];
+---
+
+<BaseLayout lang="en" title={latest.data.title} description={latest.data.summary} activeKey="articles">
+  <ArticlesView lang="en" articles={articles} active={latest} />
+</BaseLayout>

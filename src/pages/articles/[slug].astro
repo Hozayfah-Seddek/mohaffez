@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticlesView from '../../components/ArticlesView.astro';
+
+export async function getStaticPaths() {
+  const articles = (await getCollection('articles', (a) => a.data.lang === 'ar')).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return articles.map((active) => ({
+    params: { slug: active.data.slugKey },
+    props: { articles, active },
+  }));
+}
+
+const { articles, active } = Astro.props;
+---
+
+<BaseLayout lang="ar" title={active.data.title} description={active.data.summary} activeKey="articles">
+  <ArticlesView lang="ar" articles={articles} active={active} />
+</BaseLayout>

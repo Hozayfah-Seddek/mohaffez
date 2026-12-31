@@ -1,0 +1,827 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  articles: CollectionEntry<'articles'>[];
+  activeSlug: string;
+  basePath: string;
+}
+
+const { lang, title, articles, activeSlug, basePath } = Astro.props;
+const activeIndex = Math.max(
+  0,
+  articles.findIndex((a) => a.data.slugKey === activeSlug),
+);
+const totalCount = articles.length;
+const initialNumber = totalCount - activeIndex;
+const soundLabel = lang === 'ar' ? 'تفعيل/كتم صوت البكرة' : 'Toggle wheel sound';
+const hintText = lang === 'ar' ? 'مرّر أو اسحب البكرة للتبديل' : 'Scroll or spin the knob';
+---
+
+<aside class="article-rail" data-rail-zone aria-label={title}>
+  <div class="card rail-card" data-article-wheel data-active-index={activeIndex} data-lang={lang}>
+    <div class="rail-header">
+      <p class="rail-heading">{title}</p>
+      <button
+        type="button"
+        class="sound-btn"
+        data-sound-toggle
+        aria-label={soundLabel}
+        title={soundLabel}
+        aria-pressed="true"
+      >
+        <svg class="icon-sound-on" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="icon-sound-off" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="wheel-shell">
+      <!-- Fixed transparent window border; titles scroll cleanly beneath it -->
+      <div class="wheel-focus-window" aria-hidden="true"></div>
+
+      <!-- 3D Cylindrical Drum Viewport -->
+      <div class="wheel-viewport" data-viewport tabindex="0" role="listbox" aria-label={title}>
+        {articles.map((item, idx) => {
+          const isCurrent = idx === activeIndex;
+          const articleNum = totalCount - idx;
+          return (
+            <a
+              href={`${basePath}/${item.data.slugKey}`}
+              class:list={['wheel-item', { 'is-active': isCurrent }]}
+              data-wheel-item={idx}
+              role="option"
+              aria-selected={isCurrent ? 'true' : 'false'}
+              aria-current={isCurrent ? 'page' : undefined}
+              draggable="false"
+            >
+              <span class="wheel-num" dir="ltr">{articleNum}</span>
+              <span class="wheel-label">{item.data.title}</span>
+            </a>
+          );
+        })}
+      </div>
+
+      <!-- Mechanical assembly on outer (inline-end) edge: Odometer + Pointer + Axle + Knurled Knob -->
+      <div class="mech-assembly" data-mech>
+        <div class="mech-pointer-stack">
+          <span class="mech-counter" data-counter dir="ltr">{initialNumber}</span>
+          <span class="mech-pointer" data-pointer aria-hidden="true">
+            <svg width="20" height="18" viewBox="0 0 20 18" fill="none">
+              {lang === 'ar' ? (
+                <>
+                  <path d="M1.5 4.5H11L19 9L11 13.5H1.5C0.8 13.5 0.5 13 0.5 12.2V5.8C0.5 5 0.8 4.5 1.5 4.5Z" fill="currentColor" />
+                  <circle cx="5" cy="9" r="1.6" fill="var(--bg-page)" />
+                </>
+              ) : (
+                <>
+                  <path d="M18.5 4.5H9L1 9L9 13.5H18.5C19.2 13.5 19.5 13 19.5 12.2V5.8C19.5 5 19.2 4.5 18.5 4.5Z" fill="currentColor" />
+                  <circle cx="15" cy="9" r="1.6" fill="var(--bg-page)" />
+                </>
+              )}
+            </svg>
+          </span>
+        </div>
+
+        <span class="mech-axle" aria-hidden="true"></span>
+
+        <div
+          class="mech-knob"
+          data-knob
+          role="slider"
+          aria-label={title}
+          aria-orientation="vertical"
+          aria-valuemin={1}
+          aria-valuemax={articles.length}
+          aria-valuenow={activeIndex + 1}
+          tabindex="-1"
+          title={hintText}
+        >
+          <span class="mech-knob-ridges" data-ridges></span>
+          <span class="mech-knob-sheen"></span>
+        </div>
+      </div>
+    </div>
+
+    <p class="wheel-hint">{hintText}</p>
+  </div>
+</aside>
+
+<script>
+  // Real 1940 Erika 5 mechanical typewriter audio samples (CC BY 4.0, Wikimedia Commons)
+  let audioCtx: AudioContext | null = null;
+  let scrollBuf: AudioBuffer | null = null;
+  let bellBuf: AudioBuffer | null = null;
+  let loadingBuffers = false;
+
+  const fallbackScroll = new Audio('/audio/mech-scroll.mp3');
+  const fallbackBell = new Audio('/audio/typewriter-bell.mp3');
+  fallbackScroll.preload = 'auto';
+  fallbackBell.preload = 'auto';
+
+  async function loadSamples(ctx: AudioContext) {
+    if (loadingBuffers || (scrollBuf && bellBuf)) return;
+    loadingBuffers = true;
+    try {
+      const [sRes, bRes] = await Promise.all([
+        fetch('/audio/mech-scroll.mp3'),
+        fetch('/audio/typewriter-bell.mp3'),
+      ]);
+      const [sArr, bArr] = await Promise.all([sRes.arrayBuffer(), bRes.arrayBuffer()]);
+      [scrollBuf, bellBuf] = await Promise.all([
+        ctx.decodeAudioData(sArr),
+        ctx.decodeAudioData(bArr),
+      ]);
+    } catch {}
+    loadingBuffers = false;
+  }
+
+  function ensureAudio(): AudioContext | null {
+    const Ctor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    if (!audioCtx) {
+      audioCtx = new Ctor();
+      loadSamples(audioCtx);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  const unlockOnce = () => { ensureAudio(); };
+  window.addEventListener('pointerdown', unlockOnce, { once: true, capture: true });
+  window.addEventListener('keydown', unlockOnce, { once: true, capture: true });
+  window.addEventListener('click', unlockOnce, { once: true, capture: true });
+
+  function playBuffer(buf: AudioBuffer | null, fallback: HTMLAudioElement, rate = 1, gainVal = 0.85) {
+    const ctx = ensureAudio();
+    if (ctx && buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rate;
+      const g = ctx.createGain();
+      g.gain.value = gainVal;
+      src.connect(g).connect(ctx.destination);
+      src.start();
+      return;
+    }
+    try {
+      const clone = fallback.cloneNode(true) as HTMLAudioElement;
+      clone.volume = Math.min(1, gainVal);
+      clone.playbackRate = rate;
+      clone.play().catch(() => {});
+    } catch {}
+  }
+
+  function playWoodenDetent(dir = 1) {
+    playBuffer(scrollBuf, fallbackScroll, dir > 0 ? 1.03 : 0.96, 0.75);
+  }
+
+  function playMetalTing() {
+    playBuffer(bellBuf, fallbackBell, 1, 0.9);
+  }
+
+  const ITEM_STEP = 56;
+  const STIFFNESS = 210;
+  const DAMPING = 24;
+  const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+  const wrap = (v: number, n: number) => ((v % n) + n) % n;
+  const nearest = (off: number, n: number) => wrap(off + n / 2, n) - n / 2;
+
+  document.querySelectorAll<HTMLElement>('[data-article-wheel]').forEach((card) => {
+    const viewport = card.querySelector<HTMLElement>('[data-viewport]');
+    const knob = card.querySelector<HTMLElement>('[data-knob]');
+    const ridges = card.querySelector<HTMLElement>('[data-ridges]');
+    const counterEl = card.querySelector<HTMLElement>('[data-counter]');
+    const items = Array.from(card.querySelectorAll<HTMLAnchorElement>('[data-wheel-item]'));
+    const pointer = card.querySelector<HTMLElement>('[data-pointer]');
+    const soundBtn = card.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+    if (!viewport || items.length === 0) return;
+
+    const total = items.length;
+    const initialIndex = clamp(Number(card.dataset.activeIndex || 0), 0, total - 1);
+
+    let soundEnabled = true;
+    try {
+      soundEnabled = localStorage.getItem('mohaffez-wheel-sound') !== 'off';
+    } catch {}
+
+    function syncSoundUi() {
+      if (!soundBtn) return;
+      soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      const onIcon = soundBtn.querySelector<SVGElement>('.icon-sound-on');
+      const offIcon = soundBtn.querySelector<SVGElement>('.icon-sound-off');
+      if (onIcon) onIcon.hidden = !soundEnabled;
+      if (offIcon) offIcon.hidden = soundEnabled;
+    }
+    syncSoundUi();
+
+    soundBtn?.addEventListener('click', () => {
+      ensureAudio();
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem('mohaffez-wheel-sound', soundEnabled ? 'on' : 'off'); } catch {}
+      syncSoundUi();
+      if (soundEnabled) playMetalTing();
+    });
+
+    let p = initialIndex;
+    let v = 0;
+    let target = initialIndex;
+    let activeIdx = initialIndex;
+    let lastDetent = initialIndex;
+    let lastTime = 0;
+    let raf = 0;
+    let navTimer = 0;
+    let wheelAccum = 0;
+    let dragging: { el: HTMLElement; id: number; y: number; p: number; moved: boolean } | null = null;
+    let suppressClick = false;
+
+    function pulsePointer() {
+      if (!pointer) return;
+      pointer.classList.remove('is-ticking');
+      void pointer.offsetWidth;
+      pointer.classList.add('is-ticking');
+    }
+
+    // Swap <article class="article-body"> in-place so AudioContext stays unlocked & bell rings uninterrupted
+    async function swapArticle(idx: number, push = true) {
+      const href = items[idx]?.getAttribute('href');
+      if (!href) return;
+      try {
+        const res = await fetch(href);
+        if (!res.ok) throw new Error('fetch failed');
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const nextArticle = doc.querySelector('article.article-body');
+        const currArticle = document.querySelector('article.article-body');
+        if (!nextArticle || !currArticle || nextArticle.querySelector('[data-carousel]')) {
+          window.location.href = href;
+          return;
+        }
+
+        const applySwap = () => {
+          currArticle.replaceWith(nextArticle);
+          document.title = doc.title;
+          const nextLangLink = doc.querySelector<HTMLAnchorElement>('a[hreflang]');
+          const currLangLink = document.querySelector<HTMLAnchorElement>('a[hreflang]');
+          if (nextLangLink && currLangLink) {
+            currLangLink.href = nextLangLink.href;
+          }
+          items.forEach((el, i) => {
+            if (i === idx) el.setAttribute('aria-current', 'page');
+            else el.removeAttribute('aria-current');
+          });
+        };
+
+        if ('startViewTransition' in document && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          (document as Document & { startViewTransition: (cb: () => void) => void }).startViewTransition(applySwap);
+        } else {
+          applySwap();
+        }
+
+        activeIdx = idx;
+        if (push) history.pushState({ articleIndex: idx }, '', href);
+      } catch {
+        window.location.href = href;
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      const path = window.location.pathname.replace(/\/+$/, '');
+      const idx = items.findIndex((el) => (el.getAttribute('href') || '').replace(/\/+$/, '') === path);
+      if (idx >= 0 && idx !== activeIdx) {
+        target = idx;
+        wake();
+        swapArticle(idx, false);
+      }
+    });
+
+    function applyTransforms() {
+      const centeredIdx = wrap(Math.round(p), total);
+      for (let i = 0; i < total; i++) {
+        // Continuous circular offset so drum is always full above & below center
+        const offset = nearest(i - p, total);
+        const dist = Math.abs(offset);
+        const clampedDist = Math.min(dist, 3.2);
+
+        const y = offset * ITEM_STEP * (1 - clampedDist * 0.06);
+        const z = -clampedDist * 38;
+        const rotX = clamp(-offset * 22, -68, 68);
+        const scale = Math.max(0.76, 1 - clampedDist * 0.085);
+        const opacity = Math.max(0.2, 1 - clampedDist * 0.3);
+        const gray = Math.min(0.85, clampedDist * 0.38);
+
+        const el = items[i];
+        el.style.transform = `translate3d(0, calc(-50% + ${y}px), ${z}px) rotateX(${rotX}deg) scale(${scale})`;
+        el.style.opacity = String(opacity);
+        el.style.filter = dist < 0.35 ? 'none' : `grayscale(${gray})`;
+        el.style.zIndex = String(20 - Math.round(clampedDist * 4));
+        el.style.visibility = dist > 2.8 ? 'hidden' : 'visible';
+
+        const isCentered = centeredIdx === i;
+        el.classList.toggle('is-active', isCentered);
+        el.setAttribute('aria-selected', isCentered ? 'true' : 'false');
+      }
+
+      const articleNumber = total - centeredIdx;
+      if (counterEl) counterEl.textContent = String(articleNumber);
+      if (ridges) {
+        ridges.style.backgroundPositionY = `${-p * 36}px`;
+      }
+      if (knob) {
+        knob.setAttribute('aria-valuenow', String(articleNumber));
+      }
+    }
+
+    function scheduleNavigate(idx: number, delayMs: number) {
+      clearTimeout(navTimer);
+      if (idx === activeIdx) return;
+      navTimer = window.setTimeout(() => {
+        if (soundEnabled) playMetalTing();
+        pulsePointer();
+        swapArticle(idx, true);
+      }, delayMs);
+    }
+
+    function wake() {
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+
+    function tick(now: number) {
+      raf = 0;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
+      let busy = false;
+
+      if (!dragging?.moved) {
+        if (reduce) {
+          p = target;
+          v = 0;
+        } else {
+          const steps = Math.ceil(dt * 240);
+          const h = dt / steps;
+          for (let k = 0; k < steps; k++) {
+            v += (STIFFNESS * (target - p) - DAMPING * v) * h;
+            p += v * h;
+          }
+          if (Math.abs(target - p) < 0.002 && Math.abs(v) < 0.01) {
+            target = wrap(Math.round(target), total);
+            p = target;
+            v = 0;
+          } else {
+            busy = true;
+          }
+        }
+      }
+
+      const detent = wrap(Math.round(p), total);
+      if (detent !== lastDetent) {
+        const delta = nearest(detent - lastDetent, total);
+        if (soundEnabled) playWoodenDetent(delta >= 0 ? 1 : -1);
+        pulsePointer();
+        lastDetent = detent;
+      }
+
+      applyTransforms();
+      if (busy) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        lastTime = 0;
+      }
+    }
+
+    function stepBy(delta: number, delayMs = 380) {
+      target = Math.round(target) + delta;
+      wake();
+      scheduleNavigate(wrap(Math.round(target), total), delayMs);
+    }
+
+    function spinToIndex(idx: number, delayMs = 240) {
+      const currentWrapped = wrap(Math.round(target), total);
+      const diff = nearest(idx - currentWrapped, total);
+      target = Math.round(target) + diff;
+      wake();
+      scheduleNavigate(idx, delayMs);
+    }
+
+    function onWheel(e: WheelEvent) {
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      wheelAccum += e.deltaY;
+      if (Math.abs(wheelAccum) >= 34) {
+        const dir = wheelAccum > 0 ? 1 : -1;
+        wheelAccum = 0;
+        stepBy(dir, 420);
+      }
+    }
+
+    // Capture wheel anywhere on or near the rail card & mechanical knob so page never scrolls
+    const railZone = card.closest<HTMLElement>('[data-rail-zone]') || card;
+    railZone.addEventListener('wheel', onWheel, { passive: false });
+
+    function bindDrag(surface: HTMLElement, sensitivity = ITEM_STEP) {
+      surface.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        ensureAudio();
+        clearTimeout(navTimer);
+        dragging = { el: surface, id: e.pointerId, y: e.clientY, p, moved: false };
+        surface.setPointerCapture(e.pointerId);
+      });
+
+      surface.addEventListener('pointermove', (e) => {
+        if (!dragging || dragging.el !== surface || e.pointerId !== dragging.id) return;
+        const dy = e.clientY - dragging.y;
+        if (!dragging.moved && Math.abs(dy) > 5) {
+          dragging.moved = true;
+          surface.dataset.dragging = 'true';
+        }
+        if (dragging.moved) {
+          p = dragging.p - dy / sensitivity;
+          const detent = wrap(Math.round(p), total);
+          if (detent !== lastDetent) {
+            const delta = nearest(detent - lastDetent, total);
+            if (soundEnabled) playWoodenDetent(delta >= 0 ? 1 : -1);
+            pulsePointer();
+            lastDetent = detent;
+          }
+          applyTransforms();
+        }
+      });
+
+      const finish = (e: PointerEvent) => {
+        if (!dragging || dragging.el !== surface || e.pointerId !== dragging.id) return;
+        const wasMoved = dragging.moved;
+        dragging = null;
+        delete surface.dataset.dragging;
+        if (wasMoved) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 60);
+          target = Math.round(p);
+          wake();
+          scheduleNavigate(wrap(target, total), 260);
+        }
+      };
+
+      surface.addEventListener('pointerup', finish);
+      surface.addEventListener('pointercancel', finish);
+    }
+
+    bindDrag(viewport, ITEM_STEP);
+    if (knob) bindDrag(knob, 36);
+
+    items.forEach((item, idx) => {
+      item.addEventListener('click', (e) => {
+        ensureAudio();
+        if (suppressClick) {
+          e.preventDefault();
+          return;
+        }
+        if (idx === activeIdx) {
+          e.preventDefault();
+          if (soundEnabled) playMetalTing();
+          pulsePointer();
+          return;
+        }
+        e.preventDefault();
+        spinToIndex(idx, 240);
+      });
+    });
+
+    viewport.addEventListener('keydown', (e) => {
+      ensureAudio();
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepBy(1, 360);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepBy(-1, 360);
+      }
+    });
+
+    applyTransforms();
+  });
+</script>
+
+<style>
+  .article-rail {
+    width: 100%;
+  }
+
+  @media (min-width: 72rem) {
+    .article-rail {
+      width: 17.5rem;
+      flex-shrink: 0;
+      position: sticky;
+      top: 1.5rem;
+      margin-inline-end: 2.25rem;
+    }
+  }
+
+  .rail-card {
+    padding: 1rem;
+    overflow: visible;
+    view-transition-name: article-rail;
+  }
+
+  .rail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .rail-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--accent-wood);
+    margin: 0;
+  }
+
+  .sound-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, transform 150ms ease;
+  }
+
+  .sound-btn:hover {
+    border-color: var(--accent-wood);
+    color: var(--accent-wood);
+  }
+
+  .sound-btn[aria-pressed="true"] {
+    color: var(--brand-mint);
+    border-color: var(--brand-mint);
+  }
+
+  .wheel-shell {
+    position: relative;
+    height: 20rem;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Fixed transparent focus window border — titles scroll visibly beneath it */
+  .wheel-focus-window {
+    position: absolute;
+    inset-inline: 0.25rem;
+    top: 50%;
+    height: 3.35rem;
+    transform: translateY(-50%);
+    border-radius: var(--radius-md);
+    background: transparent;
+    border: 2px solid var(--accent-cyan);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  .wheel-viewport {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    perspective: 680px;
+    transform-style: preserve-3d;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    outline: none;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  }
+
+  .wheel-viewport[data-dragging="true"] {
+    cursor: grabbing;
+  }
+
+  .wheel-viewport:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+
+  .wheel-item {
+    position: absolute;
+    inset-inline: 0.4rem;
+    top: 50%;
+    height: 3.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0 0.8rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 500;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    transition: color 160ms ease;
+  }
+
+  .wheel-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    min-width: 1.35rem;
+    text-align: center;
+    color: var(--accent-wood);
+    opacity: 0.75;
+    flex-shrink: 0;
+  }
+
+  .wheel-item.is-active .wheel-num {
+    color: var(--accent-cyan);
+    opacity: 1;
+  }
+
+  .wheel-item:hover {
+    color: var(--accent-cyan);
+  }
+
+  .wheel-item.is-active {
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  .wheel-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* =========================================================
+   * Mechanical Assembly: Wood Pointer + Axle + Typewriter/Camera Knurled Knob
+   * Positioned outside the rail card at inline-end (left in AR, right in EN)
+   * ========================================================= */
+  .mech-assembly {
+    position: absolute;
+    inset-inline-end: -4.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0.75rem;
+  }
+
+  .mech-pointer-stack {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mech-counter {
+    position: absolute;
+    bottom: calc(100% + 0.3rem);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 1.55rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.35rem;
+    background: var(--accent-wood);
+    color: var(--text-on-wood);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    box-shadow: 0 2px 5px rgb(34 26 18 / 0.3);
+    pointer-events: none;
+  }
+
+  .mech-pointer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-wood);
+    filter: drop-shadow(0 2px 3px rgb(34 26 18 / 0.28));
+    pointer-events: none;
+    transition: transform 140ms var(--ease-out-quart);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mech-pointer.is-ticking {
+      animation: pointer-tick 180ms var(--ease-out-quart);
+    }
+  }
+
+  @keyframes pointer-tick {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.15) rotate(-5deg); }
+    100% { transform: scale(1); }
+  }
+
+  .mech-axle {
+    width: 0.45rem;
+    height: 0.48rem;
+    background: linear-gradient(
+      to bottom,
+      var(--wood-400) 0%,
+      var(--accent-wood) 55%,
+      var(--wood-800) 100%
+    );
+    border-block: 1px solid rgb(0 0 0 / 0.25);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+    pointer-events: none;
+  }
+
+  /* Vertical knurled typewriter platen / camera thumbwheel */
+  .mech-knob {
+    position: relative;
+    width: 1.55rem;
+    height: 6.75rem;
+    border-radius: 0.45rem;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    border: 1.5px solid var(--wood-800);
+    background: var(--accent-wood);
+    box-shadow:
+      inset 0 2px 3px rgb(255 245 230 / 0.28),
+      inset 0 -3px 5px rgb(0 0 0 / 0.45),
+      0 6px 14px rgb(24 16 10 / 0.35);
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .mech-knob:hover {
+    box-shadow:
+      inset 0 2px 4px rgb(255 245 230 / 0.35),
+      inset 0 -3px 5px rgb(0 0 0 / 0.45),
+      0 8px 18px rgb(24 16 10 / 0.45);
+  }
+
+  .mech-knob[data-dragging="true"] {
+    cursor: grabbing;
+    transform: scale(0.98);
+  }
+
+  /* Repeating horizontal knurling grooves that physically roll as you scroll */
+  .mech-knob-ridges {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(255 245 230 / 0.22) 0px,
+      rgb(255 245 230 / 0.22) 2px,
+      rgb(24 14 6 / 0.42) 2px,
+      rgb(24 14 6 / 0.42) 5px,
+      transparent 5px,
+      transparent 8px
+    );
+    background-size: 100% 32px;
+    background-repeat: repeat-y;
+  }
+
+  /* Cylindrical top/bottom shadow & glossy center highlight */
+  .mech-knob-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgb(15 10 5 / 0.55) 0%,
+      transparent 22%,
+      rgb(255 250 240 / 0.16) 48%,
+      transparent 76%,
+      rgb(15 10 5 / 0.62) 100%
+    );
+  }
+
+  .wheel-hint {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+</style>
