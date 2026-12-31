@@ -1,7 +1,7 @@
 # Theme & Bilingual (AR/EN) Architecture
 
 ## Surface Elevation Hierarchy (`src/styles/theme.css`)
-Darkest page backdrop → lighter cards/side nav → lightest nested surfaces & inputs:
+Darkest page backdrop, lighter cards/side nav, lightest nested surfaces and inputs:
 
 | Layer | Light Mode | Dark Mode | Usage |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Darkest page backdrop → lighter cards/side nav → lightest nested surfaces & 
 | **Top Surface (lightest)** | `#FFFFFF` | `#352C22` | Form inputs, carousel frames |
 | **Primary (Peppermint/Mint)** | `#256F51` | `#6FD0A7` | Primary CTAs, active nav pill, links |
 | **Accent (Wood Brown)** | `#744720` | `#D79C63` | Mechanical pointer/knob, borders, secondary CTAs |
-| **Active Article (Cyan)** | `#0B7A8C` | `#38D9F0` | Fixed focus window border & centered title |
+| **Active Article (Cyan)** | `#0B7A8C` | `#38D9F0` | Fixed focus window border and centered title |
 
 ## Typography & `unicode-range` Scoping
 - **Arabic (`dir="rtl"`, `lang="ar"`):**

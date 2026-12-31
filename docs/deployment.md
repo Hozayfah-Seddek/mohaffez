@@ -1,42 +1,31 @@
-# Deployment & Operations Runbook
+# Deployment Guide
 
-## 1. Cloudflare Pages Setup
-1. Connect the `mohaffez` GitHub repo in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
-2. Build config:
-   - **Framework preset:** `Astro`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-3. Attach custom domains `mohaffez.com` and `www.mohaffez.com` under **Custom domains**.
-   - **DNS note:** Keep all `MX` and `TXT` (SPF, DKIM, DMARC) records untouched so Google Workspace email continues working.
-   - Add a 301 Redirect Rule from `www.mohaffez.com/*` to `https://mohaffez.com/$1`.
+## Cloudflare Pages Build Settings
+- **Framework preset:** `Astro`
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
 
-## 2. Environment Variables (Cloudflare Pages → Settings → Variables and Secrets)
+Cloudflare Pages automatically deploys `functions/api/` alongside the static output.
 
-| Variable | Type | Purpose |
+## Required Environment Variables
+Configure these in **Cloudflare Pages → Settings → Variables and Secrets** (see `.env.example`):
+
+| Variable | Type | Description |
 |---|---|---|
-| `PUBLIC_TURNSTILE_SITE_KEY` | Plaintext | Cloudflare Turnstile public site key |
-| `TURNSTILE_SECRET_KEY` | Secret | Cloudflare Turnstile server verification key |
-| `TELEGRAM_BOT_TOKEN` | Secret | Bot token from `@BotFather` |
-| `TELEGRAM_WEBHOOK_SECRET` | Secret | Random hex string (`openssl rand -hex 24`) to reject spoofed webhook calls |
-| `TELEGRAM_CHAT_ID` | Plaintext | Private Telegram group or DM chat ID |
-| `ALLOWED_TG_IDS` | Secret | Comma-separated Telegram numeric user IDs authorized to approve/publish |
-| `GITHUB_TOKEN` | Secret | Fine-grained GitHub PAT (`Contents: Read & Write` on `mohaffez` repo only) |
-| `GITHUB_REPO` | Plaintext | `<owner>/mohaffez` |
-| `GITHUB_BRANCH` | Plaintext | `main` |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Plaintext | Cloudflare Turnstile site key |
+| `TURNSTILE_SECRET_KEY` | Secret | Cloudflare Turnstile verification secret |
+| `TELEGRAM_BOT_TOKEN` | Secret | Telegram bot token |
+| `TELEGRAM_WEBHOOK_SECRET` | Secret | Secret token verified via `X-Telegram-Bot-Api-Secret-Token` |
+| `TELEGRAM_CHAT_ID` | Plaintext | Target Telegram chat ID for review moderation |
+| `ALLOWED_TG_IDS` | Secret | Comma-separated authorized Telegram user IDs |
+| `GITHUB_TOKEN` | Secret | Fine-grained GitHub PAT (`Contents: Read & Write` on this repo) |
+| `GITHUB_REPO` | Plaintext | `<owner>/<repo>` |
+| `GITHUB_BRANCH` | Plaintext | Target branch (default `main`) |
 
-## 3. Register Telegram Webhook (One-Time)
+## Register Telegram Webhook
+Run once after deployment:
 ```bash
 curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
-  -d "url=https://mohaffez.com/api/telegram-webhook" \
+  -d "url=https://<your-domain>/api/telegram-webhook" \
   -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
 ```
-
-## 4. Publishing Articles from Telegram
-Send a message to the bot in this format:
-```text
-/article
-عنوان المقال هنا
-
-نص المقال هنا...
-```
-Tap **`✅ نشر المقال`** on the preview message. The webhook commits `src/content/articles/ar/<date>-<id>.md` to GitHub and Cloudflare Pages rebuilds automatically (~20s).
