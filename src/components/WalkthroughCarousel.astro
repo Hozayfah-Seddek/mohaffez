@@ -235,7 +235,6 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
     viewport.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       drag = { id: e.pointerId, x: e.clientX, p, moved: false };
-      viewport.setPointerCapture(e.pointerId);
     });
 
     viewport.addEventListener('pointermove', (e) => {
@@ -244,6 +243,7 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
       if (!drag.moved && Math.abs(dx) > 6) {
         drag.moved = true;
         viewport.dataset.dragging = 'true';
+        try { viewport.setPointerCapture(e.pointerId); } catch {}
       }
       if (drag.moved) {
         p = drag.p - dx / Math.max(200, cardWidth);
@@ -285,8 +285,8 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
       });
     });
 
-    prevBtn?.addEventListener('click', () => step(isRtl ? 1 : -1));
-    nextBtn?.addEventListener('click', () => step(isRtl ? -1 : 1));
+    prevBtn?.addEventListener('click', () => step(-1));
+    nextBtn?.addEventListener('click', () => step(1));
     bars.forEach((b, i) => b.addEventListener('click', () => goTo(i)));
 
     root.addEventListener('mouseenter', () => { hovered = true; });
@@ -468,5 +468,9 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
     transform-origin: left center;
     background: var(--brand-mint);
     transform: scaleX(0);
+  }
+
+  .rb-controls[dir="rtl"] .rb-bar-fill {
+    transform-origin: right center;
   }
 </style>
