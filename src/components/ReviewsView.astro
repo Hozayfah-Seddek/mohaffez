@@ -45,7 +45,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
       <div class="form-footer">
         <button type="submit" class="btn-primary">{r.submitBtn}</button>
-        <p class="mod-note">{r.moderationNote}</p>
       </div>
 
       <p id="review-status" class="status-msg" role="status" aria-live="polite" hidden></p>
@@ -54,7 +53,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
   <section class="card">
     <h2>{r.listTitle}</h2>
-    <div class="reviews-grid">
+    <div id="reviews-grid" class="reviews-grid">
       {reviews.map((item) => (
         <article class="review-card">
           <strong class="review-author">{item.name}</strong>
@@ -72,6 +71,32 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 <script>
   const form = document.getElementById('review-form') as HTMLFormElement | null;
   const statusEl = document.getElementById('review-status');
+  const grid = document.getElementById('reviews-grid');
+
+  function makeCard(name: string, message: string): HTMLElement {
+    const card = document.createElement('article');
+    card.className = 'review-card';
+    const author = document.createElement('strong');
+    author.className = 'review-author';
+    author.textContent = name;
+    const msg = document.createElement('p');
+    msg.textContent = message;
+    card.append(author, msg);
+    return card;
+  }
+
+  // Hydrate live reviews from Cloudflare KV on load
+  if (grid) {
+    fetch('/api/reviews')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list: Array<{ name: string; message: string }>) => {
+        if (!Array.isArray(list) || !list.length) return;
+        const frag = document.createDocumentFragment();
+        for (const item of list) frag.append(makeCard(item.name, item.message));
+        grid.prepend(frag);
+      })
+      .catch(() => {});
+  }
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -88,7 +113,11 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error('failed');
-      statusEl.textContent = form.dataset.success || 'Sent!';
+      const json = (await res.json()) as { review?: { name: string; message: string } };
+      if (json.review && grid) {
+        grid.prepend(makeCard(json.review.name, json.review.message));
+      }
+      statusEl.textContent = form.dataset.success || 'Published!';
       statusEl.dataset.state = 'ok';
       form.reset();
     } catch {

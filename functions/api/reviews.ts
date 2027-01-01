@@ -1,7 +1,21 @@
+interface KVNamespace {
+  get<T = string>(key: string, type?: 'text' | 'json'): Promise<T | null>;
+  put(key: string, value: string): Promise<void>;
+}
+
 interface Env {
-  TELEGRAM_BOT_TOKEN: string;
-  TELEGRAM_CHAT_ID: string;
+  REVIEWS_KV?: KVNamespace;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
   TURNSTILE_SECRET_KEY?: string;
+}
+
+interface ReviewEntry {
+  id: string;
+  name: string;
+  kind: string;
+  date: string;
+  message: string;
 }
 
 interface ReviewPayload {
@@ -10,6 +24,18 @@ interface ReviewPayload {
   message?: string;
   'cf-turnstile-response'?: string;
 }
+
+const KV_KEY = 'reviews_list';
+
+export const onRequestGet = async (context: { env: Env }): Promise<Response> => {
+  if (!context.env.REVIEWS_KV) {
+    return Response.json([]);
+  }
+  const list = (await context.env.REVIEWS_KV.get<ReviewEntry[]>(KV_KEY, 'json')) || [];
+  return Response.json(list, {
+    headers: { 'Cache-Control': 'no-store' },
+  });
+};
 
 export const onRequestPost = async (context: { request: Request; env: Env }): Promise<Response> => {
   const { request, env } = context;
@@ -43,38 +69,45 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
     }
   }
 
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
-    return Response.json({ error: 'Telegram moderation not configured' }, { status: 503 });
+  if (!env.REVIEWS_KV) {
+    return Response.json({ error: 'REVIEWS_KV binding not configured' }, { status: 503 });
   }
 
-  // Structured text so telegram-webhook.ts can parse directly on Approve (0 DB)
-  const text = [
-    '📝 REVIEW_SUBMISSION',
-    `name: ${name}`,
-    `kind: ${kind}`,
-    `date: ${new Date().toISOString().slice(0, 10)}`,
-    '---',
+  const entry: ReviewEntry = {
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    name,
+    kind,
+    date: new Date().toISOString().slice(0, 10),
     message,
-  ].join('\n');
+  };
 
-  const tgRes = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: env.TELEGRAM_CHAT_ID,
-      text,
-      reply_markup: {
-        inline_keyboard: [[
-          { text: '✅ نشر (Approve)', callback_data: 'approve_review' },
-          { text: '❌ رفض (Reject)', callback_data: 'reject_review' },
-        ]],
-      },
-    }),
-  });
+  const list = (await env.REVIEWS_KV.get<ReviewEntry[]>(KV_KEY, 'json')) || [];
+  list.unshift(entry);
+  await env.REVIEWS_KV.put(KV_KEY, JSON.stringify(list));
 
-  if (!tgRes.ok) {
-    return Response.json({ error: 'Failed to forward review' }, { status: 502 });
+  // Notify Telegram group with 1-tap delete button
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    const text = [
+      '✅ رأي جديد نُشر على الموقع',
+      `name: ${entry.name}`,
+      `kind: ${entry.kind}`,
+      `date: ${entry.date}`,
+      '---',
+      entry.message,
+    ].join('\n');
+
+    await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: env.TELEGRAM_CHAT_ID,
+        text,
+        reply_markup: {
+          inline_keyboard: [[{ text: '🗑️ حذف من الموقع', callback_data: `delete_review:${entry.id}` }]],
+        },
+      }),
+    }).catch(() => {});
   }
 
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, review: entry });
 };

@@ -1,4 +1,10 @@
+interface KVNamespace {
+  get<T = string>(key: string, type?: 'text' | 'json'): Promise<T | null>;
+  put(key: string, value: string): Promise<void>;
+}
+
 interface Env {
+  REVIEWS_KV?: KVNamespace;
   TELEGRAM_BOT_TOKEN: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
   ALLOWED_TG_IDS: string;
@@ -233,6 +239,25 @@ async function handlePublishArticle(
   await tgCall(env, 'answerCallbackQuery', { callback_query_id: cbId, text: 'تم نشر المقال!' });
 }
 
+async function handleDeleteReview(
+  env: Env,
+  chatId: number,
+  msgId: number,
+  cbId: string,
+  raw: string,
+  reviewId: string,
+): Promise<void> {
+  if (env.REVIEWS_KV) {
+    const list = (await env.REVIEWS_KV.get<Array<Record<string, string>>>('reviews_list', 'json')) || [];
+    const next = list.filter((item) => item.id !== reviewId);
+    if (next.length !== list.length) {
+      await env.REVIEWS_KV.put('reviews_list', JSON.stringify(next));
+    }
+  }
+  await tgCall(env, 'editMessageText', { chat_id: chatId, message_id: msgId, text: `${raw}\n\n🗑️ تم الحذف من الموقع` });
+  await tgCall(env, 'answerCallbackQuery', { callback_query_id: cbId, text: 'تم الحذف!' });
+}
+
 async function handleCallback(env: Env, cb: NonNullable<TgUpdate['callback_query']>): Promise<void> {
   if (!cb.message?.text || !isAllowed(cb.from.id, env)) return;
   const { id: chatId } = cb.message.chat;
@@ -245,6 +270,8 @@ async function handleCallback(env: Env, cb: NonNullable<TgUpdate['callback_query
     await handleApproveReview(env, chatId, msgId, cb.id, raw);
   } else if (cb.data === 'publish_article') {
     await handlePublishArticle(env, chatId, msgId, cb.id, raw);
+  } else if (cb.data?.startsWith('delete_review:')) {
+    await handleDeleteReview(env, chatId, msgId, cb.id, raw, cb.data.slice('delete_review:'.length));
   }
 }
 
