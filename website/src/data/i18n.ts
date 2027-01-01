@@ -75,14 +75,13 @@ export const UI = {
         'تضم كامل صفحات المصحف (604 صفحات)، 29 قارئاً، تظليل الآية المتلوة، ومؤقت صلاة القيام.',
       ],
       webAppBtn: 'افتح نسخة الويب',
-      desktopBadge: 'حجم خفيف (2.6 ميغابايت) • ويندوز 10 و11 ولينكس',
+      desktopBadge: 'حجم خفيف • ويندوز 10 و11',
       desktopTitle: 'نسخة سطح المكتب الحديثة (الإصدار 6.0)',
-      desktopDesc: 'نفس الواجهة الكلاسيكية المألوفة بأداء حديث وحجم صغير، مع المزايا الكاملة المرتبطة بنظام التشغيل.',
+      desktopDesc: 'نفس الواجهة الكلاسيكية المألوفة بأداء حديث وحجم صغير، مع المزايا الكاملة المرتبطة بنظام ويندوز.',
       desktopFeatures: [
-        'التشغيل التلقائي مع بدء الجهاز، التصغير إلى شريط النظام، وتذكير الورد اليومي عند الإغلاق.',
+        'التشغيل التلقائي مع بدء الجهاز، فتح يومي مجدول، التصغير إلى شريط النظام، وتذكير الورد عند الإغلاق.',
         'إضافة مجلدات تلاوة محلية للاستماع دون إنترنت، ومؤقت إيقاف تشغيل الحاسوب قبل النوم.',
       ],
-      desktopLinuxBtn: 'تحميل للينكس (ملف تنفيذي • 2.5 ميغابايت)',
       desktopWinBtn: 'تحميل لويندوز 10 و11',
       legacyBadge: 'ويندوز XP و7 حتى 11',
       installerTitle: 'النسخة الكلاسيكية (الإصدار 5.66)',
@@ -92,7 +91,7 @@ export const UI = {
       faqs: [
         {
           q: 'أي نسخة تناسب جهازي؟',
-          a: 'نسخة الويب هي الأسرع للقراءة الفورية على أي حاسوب أو هاتف دون تثبيت. أما إذا كنت على ويندوز 10 أو 11 أو لينكس وتريد التشغيل التلقائي مع الجهاز والاستماع من مجلدات محلية، فنسخة سطح المكتب الحديثة هي الأنسب. وللأجهزة القديمة التي تعمل بويندوز XP أو 7 اختر النسخة الكلاسيكية.',
+          a: 'نسخة الويب هي الأسرع للقراءة الفورية على أي حاسوب أو هاتف (ويندوز، ماك، لينكس، أندرويد، آيفون) دون تثبيت. أما إذا كنت على ويندوز 10 أو 11 وتريد التشغيل التلقائي مع الجهاز والاستماع من مجلدات محلية، فنسخة سطح المكتب الحديثة هي الأنسب. وللأجهزة القديمة التي تعمل بويندوز XP أو 7 اختر النسخة الكلاسيكية.',
         },
         {
           q: 'هل تعمل نسخة الويب بدون إنترنت؟',
@@ -206,15 +205,14 @@ export const UI = {
         'All 604 Mushaf pages, 29 reciters with verse highlighting, and the Qiyam reading timer.',
       ],
       webAppBtn: 'Open Web Edition',
-      desktopBadge: 'Lightweight (2.6 MB) • Windows 10/11 & Linux',
+      desktopBadge: 'Lightweight • Windows 10 & 11',
       desktopTitle: 'Desktop Edition (v6.0)',
-      desktopDesc: 'The familiar classic interface powered by a fast, compact native shell with full system integration.',
+      desktopDesc: 'The familiar classic interface powered by a fast, compact native shell with full Windows integration.',
       desktopFeatures: [
-        'Start with your system, minimise to the system tray, and get a gentle daily Werd reminder before closing.',
+        'Start with Windows, daily scheduled auto-open, system tray support, and a daily Werd reminder before closing.',
         'Play offline local MP3 recitation folders and schedule an automatic PC sleep shutdown timer.',
       ],
-      desktopLinuxBtn: 'Linux Binary (x86_64 • 2.5 MB)',
-      desktopWinBtn: 'Windows 10/11',
+      desktopWinBtn: 'Download for Windows 10/11',
       legacyBadge: 'Windows XP / 7 through 11',
       installerTitle: 'Classic Legacy Edition (v5.66)',
       installerDesc: 'The original 2.4 MB Windows installer, kept available for Windows XP, Vista, and Windows 7 machines.',
@@ -223,7 +221,7 @@ export const UI = {
       faqs: [
         {
           q: 'Which edition should I pick?',
-          a: 'Open the Web Edition for instant reading on any phone or computer with nothing to install. Choose the Desktop Edition on Windows 10, Windows 11, or Linux for autostart, system tray support, local offline audio folders, and the sleep shutdown timer. Use the Classic Legacy Edition on Windows XP or Windows 7.',
+          a: 'Open the Web Edition for instant reading on any phone or computer (Windows, macOS, Linux, Android, iOS) with nothing to install. Choose the Desktop Edition on Windows 10 or Windows 11 for autostart, daily scheduled opening, system tray support, local offline audio folders, and the sleep shutdown timer. Use the Classic Legacy Edition on Windows XP or Windows 7.',
         },
         {
           q: 'Can I use the Web Edition offline?',

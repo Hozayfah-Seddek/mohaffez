@@ -140,6 +140,66 @@ fn shutdown_system() -> Result<(), String> {
     Ok(())
 }
 
+/// Schedule or cancel a daily OS task to open Mohaffez at HH:MM (Windows Task Scheduler / Linux systemd user timer).
+#[tauri::command]
+fn set_daily_schedule(enabled: bool, time: String) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let exe_str = exe.to_string_lossy().into_owned();
+
+    // Validate HH:MM format before passing to OS scheduler
+    let valid_time = time.len() == 5
+        && time.as_bytes()[2] == b':'
+        && time[0..2].parse::<u8>().map(|h| h < 24).unwrap_or(false)
+        && time[3..5].parse::<u8>().map(|m| m < 60).unwrap_or(false);
+    if enabled && !valid_time {
+        return Err("Invalid time format (expected HH:MM)".into());
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        if enabled {
+            let tr = format!("\"{}\"", exe_str);
+            Command::new("schtasks")
+                .args(["/Create", "/TN", "MohaffezDaily", "/SC", "DAILY", "/ST", &time, "/TR", &tr, "/F"])
+                .output()
+                .map_err(|e| e.to_string())?;
+        } else {
+            let _ = Command::new("schtasks")
+                .args(["/Delete", "/TN", "MohaffezDaily", "/F"])
+                .output();
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        let home = std::env::var("HOME").map_err(|e| e.to_string())?;
+        let unit_dir = Path::new(&home).join(".config/systemd/user");
+        let service_path = unit_dir.join("mohaffez-daily.service");
+        let timer_path = unit_dir.join("mohaffez-daily.timer");
+        if enabled {
+            fs::create_dir_all(&unit_dir).map_err(|e| e.to_string())?;
+            let service = format!(
+                "[Unit]\nDescription=Open Mohaffez Daily Werd\n\n[Service]\nType=oneshot\nExecStart=\"{}\"\n",
+                exe_str
+            );
+            let timer = format!(
+                "[Unit]\nDescription=Daily Mohaffez Schedule\n\n[Timer]\nOnCalendar=*-*-* {}:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
+                time
+            );
+            fs::write(&service_path, service).map_err(|e| e.to_string())?;
+            fs::write(&timer_path, timer).map_err(|e| e.to_string())?;
+            let _ = Command::new("systemctl").args(["--user", "daemon-reload"]).output();
+            let _ = Command::new("systemctl").args(["--user", "enable", "--now", "mohaffez-daily.timer"]).output();
+        } else {
+            let _ = Command::new("systemctl").args(["--user", "disable", "--now", "mohaffez-daily.timer"]).output();
+            let _ = fs::remove_file(&timer_path);
+            let _ = fs::remove_file(&service_path);
+        }
+    }
+
+    Ok(())
+}
+
 /// Exit immediately after the user confirms the Werd alarm or marks today's page.
 #[tauri::command]
 fn force_exit(app: AppHandle) {
@@ -205,6 +265,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             set_autostart,
+            set_daily_schedule,
             pick_sound_folder,
             scan_local_reciters,
             list_futuresoft_files,

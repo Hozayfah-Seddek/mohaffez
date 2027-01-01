@@ -1,4 +1,12 @@
 @font-face {
+  font-family: 'KFGQPCUthmanicHafs';
+  src: url('./assets/uthmanic-hafs-v22.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'ScheherazadeNew';
   src: url('./assets/scheherazade-new.ttf') format('truetype');
   font-weight: 400;
@@ -275,26 +283,36 @@ html[dir='ltr'] .brand-text {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   min-height: 0;
   min-width: 0;
 }
 
 .page-content {
+  margin: auto 0;
   direction: rtl;
   text-align: justify;
   text-align-last: center;
-  font-family: 'ScheherazadeNew', 'Traditional Arabic', serif;
+  font-family: 'KFGQPCUthmanicHafs', 'Traditional Arabic', serif;
   line-height: 2.05;
   text-rendering: optimizeLegibility;
   outline: none;
   user-select: text;
 }
 
+/* Linux Tauri WebKitGTK has an upstream GPOS bug with KFGQPC UthmanicHafs; use Scheherazade New there */
+body.is-linux-webkit .page-content {
+  font-family: 'ScheherazadeNew', 'Traditional Arabic', serif;
+}
+
+.page-content.simple-script,
+body.is-linux-webkit .page-content.simple-script {
+  font-family: 'Traditional Arabic', 'Noto Naskh Arabic', 'Segoe UI', serif;
+}
+
 .surah-banner {
   display: block;
   text-align: center;
-  font-family: 'ScheherazadeNew', 'Traditional Arabic', serif;
+  font-family: inherit;
   font-size: 0.92em;
   font-weight: 400;
   color: #6b3410;
@@ -322,20 +340,6 @@ html[dir='ltr'] .brand-text {
   color: #7c4a12;
   font-size: 0.85em;
   white-space: nowrap;
-}
-
-.waqf-mark {
-  display: inline-block;
-  margin-inline: 0.22em;
-  color: inherit;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.waqf-dots {
-  font-size: 1.35em;
-  vertical-align: -0.06em;
-  margin-inline: 0.14em;
 }
 
 /* Search Drawer */
@@ -687,11 +691,20 @@ html[dir='ltr'] .brand-text {
 
 @media (max-width: 720px) {
   .frame-grid {
-    grid-template-columns: 18px minmax(0, 1fr) 18px;
-    grid-template-rows: 18px minmax(0, 1fr) 18px;
+    grid-template-columns: 22px minmax(0, 1fr) 22px;
+    grid-template-rows: 22px minmax(0, 1fr) 22px;
   }
   .corner-tl, .corner-tr, .corner-dl, .corner-dr {
-    background-size: 18px 18px;
+    background-size: 22px 22px;
+  }
+  .edge-l, .edge-r {
+    background-size: 22px 19px;
+  }
+  .edge-t, .edge-d {
+    background-size: 19px 22px;
+  }
+  .page-viewport {
+    padding: 8px 10px;
   }
   .controls-row {
     grid-template-columns: 1fr;

@@ -8,6 +8,7 @@ import {
   pickSoundFolder,
   scanLocalReciters,
   setAutostart,
+  setDailySchedule,
   toLocalAudioUrl,
   triggerSystemShutdown,
   type LocalReciter,
@@ -47,6 +48,8 @@ const BASMALAH_TASHKIL = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ
 const BASMALAH_PLAIN = 'بسم الله الرحمن الرحيم';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const isLinuxWebKit = isDesktop && /Linux/i.test(navigator.userAgent);
+const useKfgqpcFont = !isLinuxWebKit;
 
 let quran: QuranData;
 let pagesMap = new Map<number, AyahTuple[]>();
@@ -296,33 +299,22 @@ async function loadPage(pageNo: number, autoPlayIfActive = false): Promise<void>
     span.dataset.ayah = String(a);
     span.dataset.trackIndex = String(trackIdx++);
 
-    const text = settings.withoutTashkil ? plain : settings.othmaniText ? uthmani : simple;
-    // Give zero-width Qur'anic waqf pause marks (U+06D6..U+06DC, e.g. ۖ صلى / ۛ) clean spacing
-    const parts = text.split(/(\s*[\u06D6-\u06DC]\s*)/);
-    for (const part of parts) {
-      if (!part) continue;
-      if (/^[\s\u06D6-\u06DC]+$/.test(part) && /[\u06D6-\u06DC]/.test(part)) {
-        const mark = part.trim();
-        const waqf = document.createElement('span');
-        waqf.className = mark === '\u06DB' ? 'waqf-mark waqf-dots' : 'waqf-mark';
-        waqf.textContent = mark;
-        span.append(waqf);
-      } else {
-        span.append(part);
-      }
-    }
-    span.append(' ');
+    const rawText = settings.withoutTashkil ? plain : settings.othmaniText ? uthmani : simple;
+    // KFGQPC UthmanicHafs_V22 (Web + Windows) maps Uthmani silent zero to U+06E0 and draws rosettes around plain digits
+    const useKfgqpc = useKfgqpcFont && settings.othmaniText && !settings.withoutTashkil;
+    const text = useKfgqpc ? rawText.replaceAll('\u06DF', '\u06E0') : rawText;
+    span.append(text, ' ');
 
     const num = document.createElement('span');
     num.className = 'ayah-num';
-    // Unicode U+06DD wraps Arabic-Indic digits inside Scheherazade New's native Mushaf rosette
-    num.textContent = `\u06DD${toArabicDigits(a)}`;
+    num.textContent = useKfgqpc ? toArabicDigits(a) : `\u06DD${toArabicDigits(a)}`;
     span.appendChild(num);
 
     frag.appendChild(span);
     frag.append(' ');
   });
 
+  content.classList.toggle('simple-script', !settings.othmaniText || settings.withoutTashkil);
   content.replaceChildren(frag);
   fitMushafFont($('page-viewport'), content, settings.autoSizeFont, settings.manualFontSize);
 
@@ -499,6 +491,8 @@ function openRecitersDialog(): void {
 
 function openOptionsDialog(): void {
   ($('opt-startup') as HTMLInputElement).checked = settings.startWithWindows;
+  ($('opt-daily-enabled') as HTMLInputElement).checked = settings.dailyReminderEnabled;
+  ($('opt-daily-time') as HTMLInputElement).value = settings.dailyReminderTime;
   ($('opt-autosize') as HTMLInputElement).checked = settings.autoSizeFont;
   ($('opt-othmani') as HTMLInputElement).checked = settings.othmaniText;
   ($('opt-select-ayah') as HTMLInputElement).checked = settings.selectCurrentAyah;
@@ -708,11 +702,21 @@ function wireEvents(): void {
   });
   $('btn-reader-label').addEventListener('click', openRecitersDialog);
 
-  // Triple-click ayah to jump audio playback (classic Mohaffez feature!)
+  // Triple-click ayah: prevent browser from selecting the whole page, select only that ayah, and jump audio
+  $('page-content').addEventListener('mousedown', (e) => {
+    if (e.detail >= 3) e.preventDefault();
+  });
   $('page-content').addEventListener('click', (e) => {
     if (e.detail < 3) return;
     const span = (e.target as HTMLElement).closest<HTMLElement>('.ayah-span');
     if (!span) return;
+    const sel = window.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
     const trackIdx = Number(span.dataset.trackIndex);
     highlightAyah(Number(span.dataset.surah), Number(span.dataset.ayah));
     if (!Number.isNaN(trackIdx)) {
@@ -736,6 +740,8 @@ function wireEvents(): void {
   $('form-options').addEventListener('submit', async (e) => {
     e.preventDefault();
     settings.startWithWindows = ($('opt-startup') as HTMLInputElement).checked;
+    settings.dailyReminderEnabled = ($('opt-daily-enabled') as HTMLInputElement).checked;
+    settings.dailyReminderTime = ($('opt-daily-time') as HTMLInputElement).value || '07:00';
     settings.autoSizeFont = ($('opt-autosize') as HTMLInputElement).checked;
     settings.othmaniText = ($('opt-othmani') as HTMLInputElement).checked;
     settings.selectCurrentAyah = ($('opt-select-ayah') as HTMLInputElement).checked;
@@ -748,6 +754,7 @@ function wireEvents(): void {
     saveSettings(settings);
 
     await setAutostart(settings.startWithWindows);
+    await setDailySchedule(settings.dailyReminderEnabled, settings.dailyReminderTime);
     localReciters = await scanLocalReciters(settings.soundFolder);
     applyVisualSettings();
     updateReaderLabel();
@@ -845,6 +852,7 @@ function handleCloseRequest(): void {
 async function bootstrap(): Promise<void> {
   if (isDesktop) {
     document.body.classList.add('is-desktop');
+    if (isLinuxWebKit) document.body.classList.add('is-linux-webkit');
   } else if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

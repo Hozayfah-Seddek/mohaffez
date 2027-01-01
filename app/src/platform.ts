@@ -31,6 +31,11 @@ export async function setAutostart(enabled: boolean): Promise<void> {
   await window.__TAURI__!.core.invoke('set_autostart', { enabled }).catch(() => {});
 }
 
+export async function setDailySchedule(enabled: boolean, time: string): Promise<void> {
+  if (!isDesktop) return;
+  await window.__TAURI__!.core.invoke('set_daily_schedule', { enabled, time }).catch(() => {});
+}
+
 export async function pickSoundFolder(): Promise<string | null> {
   if (!isDesktop) return null;
   return window.__TAURI__!.core.invoke<string | null>('pick_sound_folder').catch(() => null);

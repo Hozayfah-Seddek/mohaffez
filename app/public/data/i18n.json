@@ -63,7 +63,8 @@
       "optSoundFolder": "",
       "optOk": "موافق",
       "optCancel": "إلغاء الأمر",
-      "optReset": "استعادة الإعدادات الافتراضية"
+      "optReset": "استعادة الإعدادات الافتراضية",
+      "optDailySchedule": "فتح تلقائياً يومياً في الساعة"
     }
   },
   "en": {
@@ -130,7 +131,8 @@
       "optSoundFolder": "",
       "optOk": "OK",
       "optCancel": "Cancel",
-      "optReset": "Restore Default Settings"
+      "optReset": "Restore Default Settings",
+      "optDailySchedule": "Open automatically daily at"
     }
   },
   "de": {
@@ -197,7 +199,8 @@
       "optSoundFolder": "",
       "optOk": "OK",
       "optCancel": "Absagen",
-      "optReset": "Standardeinstellungen wiederherstellen"
+      "optReset": "Standardeinstellungen wiederherstellen",
+      "optDailySchedule": "Täglich automatisch öffnen um"
     }
   },
   "it": {
@@ -264,7 +267,8 @@
       "optSoundFolder": "",
       "optOk": "OK",
       "optCancel": "Cancella",
-      "optReset": "Ripristina Impostazioni Originarie"
+      "optReset": "Ripristina Impostazioni Originarie",
+      "optDailySchedule": "Apri automaticamente ogni giorno alle"
     }
   },
   "ur": {
@@ -331,7 +335,8 @@
       "optSoundFolder": "",
       "optOk": "ٹھیک ہے",
       "optCancel": "ترک کیجیۓ",
-      "optReset": "ابتدائی ترتیبات دوبارہ لگائیں"
+      "optReset": "ابتدائی ترتیبات دوبارہ لگائیں",
+      "optDailySchedule": "روزانہ خودکار کھولنے کا وقت"
     }
   }
 }

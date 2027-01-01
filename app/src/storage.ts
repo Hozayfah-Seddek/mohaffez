@@ -22,6 +22,8 @@ export interface AppSettings {
   repeatPage: boolean;
   continueRecite: boolean;
   startWithWindows: boolean;
+  dailyReminderEnabled: boolean;
+  dailyReminderTime: string; // HH:MM (24-hour)
   volume: number; // 0..1
   muted: boolean;
 }
@@ -67,6 +69,8 @@ export function defaultSettings(): AppSettings {
     repeatPage: false,
     continueRecite: true,
     startWithWindows: true,
+    dailyReminderEnabled: false,
+    dailyReminderTime: '07:00',
     volume: 1,
     muted: false,
   };
