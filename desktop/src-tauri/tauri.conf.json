@@ -4,9 +4,9 @@
   "version": "6.0.0",
   "identifier": "com.mohaffez.desktop",
   "build": {
-    "beforeDevCommand": "npm --prefix ../app run dev",
+    "beforeDevCommand": "cd ../app && npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm --prefix ../app run build",
+    "beforeBuildCommand": "cd ../app && npm run build",
     "frontendDist": "../../app/dist"
   },
   "app": {
