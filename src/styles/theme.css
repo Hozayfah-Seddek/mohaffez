@@ -376,6 +376,14 @@ button, input, textarea, select {
   outline-offset: 2px;
 }
 
+mark {
+  background: var(--bg-mint-subtle);
+  color: var(--brand-mint);
+  padding: 0.05em 0.35em;
+  border-radius: 0.3rem;
+  border-bottom: 2px solid var(--brand-mint);
+}
+
 /* =========================================================
  * Shared App Shell (Athar-inspired Sticky Side Nav, No Top Bar)
  * ========================================================= */

@@ -7,11 +7,19 @@ interface Env {
   GITHUB_BRANCH?: string;
 }
 
+interface TgEntity {
+  type: string;
+  offset: number;
+  length: number;
+  url?: string;
+}
+
 interface TgUpdate {
   message?: {
     chat: { id: number };
     from?: { id: number };
     text?: string;
+    entities?: TgEntity[];
   };
   callback_query?: {
     id: string;
@@ -90,14 +98,69 @@ async function getFile(env: Env, path: string): Promise<{ text: string; sha: str
   return { text: fromBase64Utf8(data.content), sha: data.sha };
 }
 
-async function handleArticleCommand(env: Env, chatId: number, text: string): Promise<void> {
-  const lines = text.slice('/article'.length).trim().split('\n');
-  const title = (lines.shift() || '').trim();
+const TEMPLATE_MSG = [
+  'انسخ القالب التالي وعدّله ثم أرسله:',
+  '',
+  '/article',
+  'عنوان المقال هنا',
+  '',
+  '## عنوان فرعي كبير',
+  '### عنوان فرعي أصغر',
+  '',
+  'فقرة عادية فيها **نص عريض** و *نص مائل* و ==نص مميز بالأصفر==.',
+  '',
+  '> ﴿وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِنْ مُدَّكِرٍ﴾',
+  '',
+  '- نقطة أولى',
+  '- نقطة ثانية',
+  '',
+  'ملاحظة: يمكنك أيضاً استخدام تنسيق تيليجرام مباشرة (عريض / مائل / تسطير للتمييز / اقتباس) وسيتم تحويله تلقائياً.',
+].join('\n');
+
+function wrapEntity(chunk: string, entity: TgEntity): string {
+  switch (entity.type) {
+    case 'bold': return `**${chunk}**`;
+    case 'italic': return `*${chunk}*`;
+    case 'underline': return `<mark>${chunk}</mark>`;
+    case 'strikethrough': return `~~${chunk}~~`;
+    case 'code': return `\`${chunk}\``;
+    case 'blockquote': return chunk.split('\n').map((l) => `> ${l}`).join('\n');
+    case 'text_link': return entity.url ? `[${chunk}](${entity.url})` : chunk;
+    default: return chunk;
+  }
+}
+
+function formatTelegramText(text: string, entities?: TgEntity[]): string {
+  let result = text;
+  if (entities && entities.length > 0) {
+    const sorted = [...entities]
+      .filter((e) => e.type !== 'bot_command')
+      .sort((a, b) => b.offset - a.offset);
+    for (const ent of sorted) {
+      const end = ent.offset + ent.length;
+      const chunk = result.slice(ent.offset, end);
+      result = result.slice(0, ent.offset) + wrapEntity(chunk, ent) + result.slice(end);
+    }
+  }
+  // Support ==highlighted text== shorthand
+  return result.replaceAll(/==([^=\n]+)==/g, '<mark>$1</mark>');
+}
+
+async function handleArticleCommand(
+  env: Env,
+  chatId: number,
+  rawText: string,
+  entities?: TgEntity[],
+): Promise<void> {
+  const formatted = formatTelegramText(rawText, entities);
+  const withoutCmd = formatted.replace(/^\/article(?:@\S+)?/, '').trim();
+  const lines = withoutCmd.split('\n');
+  const title = (lines.shift() || '').replaceAll('*', '').trim();
   const body = lines.join('\n').trim();
   if (!title || !body) {
     await tgCall(env, 'sendMessage', {
       chat_id: chatId,
-      text: 'الصيغة:\n/article\nعنوان المقال\n\nنص المقال هنا...',
+      text: 'أرسل /template لرؤية قالب جاهز للنسخ، أو اكتب:\n/article\nعنوان المقال\n\nنص المقال هنا...',
     });
     return;
   }
@@ -199,8 +262,13 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
   const update = (await request.json().catch(() => null)) as TgUpdate | null;
   if (!update) return new Response('ok');
 
-  if (update.message?.text?.startsWith('/article') && isAllowed(update.message.from?.id, env)) {
-    await handleArticleCommand(env, update.message.chat.id, update.message.text);
+  const msg = update.message;
+  if (msg?.text && isAllowed(msg.from?.id, env)) {
+    if (msg.text.startsWith('/template')) {
+      await tgCall(env, 'sendMessage', { chat_id: msg.chat.id, text: TEMPLATE_MSG });
+    } else if (msg.text.startsWith('/article')) {
+      await handleArticleCommand(env, msg.chat.id, msg.text, msg.entities);
+    }
   } else if (update.callback_query) {
     await handleCallback(env, update.callback_query);
   }
