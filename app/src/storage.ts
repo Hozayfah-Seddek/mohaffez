@@ -26,7 +26,8 @@ export interface AppSettings {
   muted: boolean;
 }
 
-const STORAGE_KEY = 'mohaffez.settings.v6';
+const STORAGE_KEY = 'mohaffez.settings.v6.2';
+const LEGACY_KEYS = ['mohaffez.settings.v6.1', 'mohaffez.settings.v6'];
 
 export function todayIso(): string {
   const now = new Date();
@@ -46,15 +47,12 @@ export function yesterdayIso(): string {
 }
 
 export function defaultSettings(): AppSettings {
-  const navLang = (navigator.language || 'ar').slice(0, 2).toLowerCase();
-  const supported: LangCode[] = ['ar', 'en', 'de', 'it', 'ur'];
-  const lang: LangCode = supported.includes(navLang as LangCode) ? (navLang as LangCode) : 'ar';
   return {
     inPage: 0,
     lastPage: 1,
     inDate: '',
     alertedDate: '',
-    lang,
+    lang: 'ar',
     reciterId: 'https://everyayah.com/data/Ghamadi_40kbps/',
     soundFolder: '',
     taraweehPeriod: 3,
@@ -78,9 +76,29 @@ export function loadSettings(): AppSettings {
   const base = defaultSettings();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return base;
-    const parsed = JSON.parse(raw) as Partial<AppSettings>;
-    return { ...base, ...parsed };
+    if (raw) {
+      return { ...base, ...(JSON.parse(raw) as Partial<AppSettings>) };
+    }
+    // Migrate page progress & language while adopting Uthmani KFGQPC v22 default
+    for (const key of LEGACY_KEYS) {
+      const oldRaw = localStorage.getItem(key);
+      if (oldRaw) {
+        const old = JSON.parse(oldRaw) as Partial<AppSettings>;
+        const migrated: AppSettings = {
+          ...base,
+          inPage: old.inPage ?? base.inPage,
+          lastPage: old.lastPage ?? base.lastPage,
+          inDate: old.inDate ?? base.inDate,
+          lang: old.lang ?? base.lang,
+          reciterId: old.reciterId ?? base.reciterId,
+          volume: old.volume ?? base.volume,
+          muted: old.muted ?? base.muted,
+        };
+        saveSettings(migrated);
+        return migrated;
+      }
+    }
+    return base;
   } catch {
     return base;
   }

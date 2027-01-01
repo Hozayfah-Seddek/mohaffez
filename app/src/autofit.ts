@@ -1,7 +1,7 @@
 /** Binary-search font auto-fit that fills the Mushaf viewport cleanly without overflow. */
 
 const MIN_PX = 14;
-const MAX_PX = 84;
+const MAX_PX = 52;
 
 export function fitMushafFont(viewport: HTMLElement, content: HTMLElement, autoSize: boolean, manualPx: number): void {
   if (!autoSize) {

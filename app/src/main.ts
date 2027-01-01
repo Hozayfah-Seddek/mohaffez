@@ -43,7 +43,7 @@ interface I18nBundle {
 }
 
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-const BASMALAH_TASHKIL = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+const BASMALAH_TASHKIL = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
 const BASMALAH_PLAIN = 'بسم الله الرحمن الرحيم';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -135,10 +135,11 @@ function applyVisualSettings(): void {
 
 function syncVolumeUI(): void {
   const slider = $('audio-volume') as HTMLInputElement;
-  const btn = $('btn-audio-mute');
-  const vol = Math.round((settings.muted ? 0 : settings.volume) * 100);
+  const muted = settings.muted || settings.volume === 0;
+  const vol = Math.round((muted ? 0 : settings.volume) * 100);
   slider.value = String(vol);
-  btn.textContent = settings.muted || settings.volume === 0 ? '🔇' : settings.volume < 0.5 ? '🔉' : '🔊';
+  $('vol-svg-on').toggleAttribute('hidden', muted);
+  $('vol-svg-off').toggleAttribute('hidden', !muted);
   if (player) player.setVolume(settings.volume, settings.muted);
 }
 
@@ -163,10 +164,9 @@ function updateReaderLabel(): void {
 }
 
 function syncReciteButtons(playing: boolean): void {
-  const ico = $('recite-ico') as HTMLImageElement;
-  ico.src = playing ? './assets/stop.ico' : './assets/play.ico';
+  $('recite-svg-play').toggleAttribute('hidden', playing);
+  $('recite-svg-stop').toggleAttribute('hidden', !playing);
   $('menu-recite-btn').textContent = playing ? t('stopReciting') : t('recite');
-  $('btn-audio-play').textContent = playing && !player.paused ? '❚❚' : '▶';
 }
 
 function populateStaticCombos(): void {
@@ -259,15 +259,17 @@ async function loadPage(pageNo: number, autoPlayIfActive = false): Promise<void>
   const frag = document.createDocumentFragment();
 
   let firstJuz = 1;
-  let lastSurah = 1;
-  let lastAyah = 1;
+  let firstSurah = 1;
+  let firstAyah = 1;
   let trackIdx = 0;
 
   ayat.forEach((row, idx) => {
     const [s, a, juz, , uthmani, simple, plain] = row;
-    if (idx === 0) firstJuz = juz;
-    lastSurah = s;
-    lastAyah = a;
+    if (idx === 0) {
+      firstJuz = juz;
+      firstSurah = s;
+      firstAyah = a;
+    }
 
     if (a === 1) {
       const sName = surahMap.get(s)?.[1] ?? '';
@@ -294,11 +296,26 @@ async function loadPage(pageNo: number, autoPlayIfActive = false): Promise<void>
     span.dataset.trackIndex = String(trackIdx++);
 
     const text = settings.withoutTashkil ? plain : settings.othmaniText ? uthmani : simple;
-    span.append(text, ' ');
+    // Give zero-width Qur'anic waqf pause marks (U+06D6..U+06DC, e.g. ۖ صلى / ۛ) clean spacing
+    const parts = text.split(/(\s*[\u06D6-\u06DC]\s*)/);
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^[\s\u06D6-\u06DC]+$/.test(part) && /[\u06D6-\u06DC]/.test(part)) {
+        const mark = part.trim();
+        const waqf = document.createElement('span');
+        waqf.className = mark === '\u06DB' ? 'waqf-mark waqf-dots' : 'waqf-mark';
+        waqf.textContent = mark;
+        span.append(waqf);
+      } else {
+        span.append(part);
+      }
+    }
+    span.append(' ');
 
     const num = document.createElement('span');
     num.className = 'ayah-num';
-    num.textContent = `﴿${toArabicDigits(a)}﴾`;
+    // Unicode U+06DD wraps Arabic-Indic digits inside Scheherazade New's native Mushaf rosette
+    num.textContent = `\u06DD${toArabicDigits(a)}`;
     span.appendChild(num);
 
     frag.appendChild(span);
@@ -308,12 +325,12 @@ async function loadPage(pageNo: number, autoPlayIfActive = false): Promise<void>
   content.replaceChildren(frag);
   fitMushafFont($('page-viewport'), content, settings.autoSizeFont, settings.manualFontSize);
 
-  // Sync top combos
+  // Sync top combos to the opening surah/ayah of the current page
   ($('sel-page') as HTMLSelectElement).value = String(currentPage);
   ($('sel-juz') as HTMLSelectElement).value = String(firstJuz);
-  ($('sel-surah') as HTMLSelectElement).value = String(lastSurah);
-  populateAyahCombo(lastSurah);
-  ($('sel-ayah') as HTMLSelectElement).value = String(lastAyah);
+  ($('sel-surah') as HTMLSelectElement).value = String(firstSurah);
+  populateAyahCombo(firstSurah);
+  ($('sel-ayah') as HTMLSelectElement).value = String(firstAyah);
 
   const tracks = await buildPagePlaylist(currentPage);
   player.setPlaylist(tracks);
@@ -672,8 +689,6 @@ function wireEvents(): void {
   });
 
   // Audio bar controls
-  $('btn-audio-play').addEventListener('click', () => player.togglePause());
-  $('btn-audio-stop').addEventListener('click', () => player.stop());
   $('audio-seek').addEventListener('input', (e) => {
     player.seekPercent(Number((e.target as HTMLInputElement).value));
   });
@@ -883,11 +898,31 @@ async function bootstrap(): Promise<void> {
   applyLanguage();
   wireEvents();
 
+  // Support deep links from the website (e.g. /app/?page=528&surah=54&ayah=17&autoplay=1)
+  const params = new URLSearchParams(window.location.search);
+  const queryPage = Number.parseInt(params.get('page') || '', 10);
+  const querySurah = Number.parseInt(params.get('surah') || '', 10);
+  const queryAyah = Number.parseInt(params.get('ayah') || '', 10);
+  const autoPlay = params.get('autoplay') === '1';
+
   // Restore last visited page (falls back to next daily Werd page on first run)
-  const startPage = settings.lastPage >= 1 && settings.lastPage <= 604
-    ? settings.lastPage
-    : settings.inPage >= 604 ? 1 : settings.inPage + 1;
+  const startPage = queryPage >= 1 && queryPage <= 604
+    ? queryPage
+    : settings.lastPage >= 1 && settings.lastPage <= 604
+      ? settings.lastPage
+      : settings.inPage >= 604 ? 1 : settings.inPage + 1;
   await loadPage(startPage);
+
+  if (querySurah > 0 && queryAyah > 0) {
+    const target = document.querySelector<HTMLElement>(
+      `.ayah-span[data-surah="${querySurah}"][data-ayah="${queryAyah}"]`,
+    );
+    const trackIdx = target ? Number(target.dataset.trackIndex) : 0;
+    highlightAyah(querySurah, queryAyah);
+    if (autoPlay) player.play(Number.isNaN(trackIdx) ? 0 : trackIdx);
+  } else if (autoPlay) {
+    player.play(0);
+  }
 
   window.setInterval(updateElapsedLabel, 1000);
 }

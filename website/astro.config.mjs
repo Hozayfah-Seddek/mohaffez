@@ -25,12 +25,25 @@ const ntfsAstroVirtualFix = {
   },
 };
 
+// Rewrite /app and /app/ to /app/index.html during `astro dev` (static hosts do this automatically)
+const devPublicAppIndex = {
+  name: 'dev-public-app-index',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      if (req.url && /^\/app\/?(\?|$)/.test(req.url)) {
+        req.url = req.url.replace(/^\/app\/?/, '/app/index.html');
+      }
+      next();
+    });
+  },
+};
+
 export default defineConfig({
   site: 'https://mohaffez.com',
   output: 'static',
   devToolbar: { enabled: false },
   vite: {
-    plugins: [ntfsAstroVirtualFix],
+    plugins: [ntfsAstroVirtualFix, devPublicAppIndex],
     ssr: {
       noExternal: [/^astro:/],
     },

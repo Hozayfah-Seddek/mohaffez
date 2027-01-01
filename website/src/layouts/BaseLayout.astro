@@ -1,6 +1,6 @@
 ---
 import '../styles/theme.css';
-import SideNav from '../components/SideNav.astro';
+import TopNav from '../components/TopNav.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
 import { UI, type Lang } from '../data/i18n';
 
@@ -20,16 +20,19 @@ const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
-<html lang={lang} dir={dir}>
+<html lang={lang} dir={dir} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <link rel="icon" type="image/png" href="/media/logo.png" />
-    {lang === 'en' && (
-      <link rel="preload" as="font" href="/fonts/jmh-typewriter-bold.ttf" type="font/ttf" crossorigin />
-    )}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
     <script is:inline>
       try {
         const saved = localStorage.getItem('mohaffez-theme');
@@ -40,11 +43,14 @@ const currentPath = Astro.url.pathname;
     </script>
   </head>
   <body>
-    <div class="shell">
-      <SideNav lang={lang} activeKey={activeKey} currentPath={currentPath} />
+    <div class="site-shell">
+      <TopNav lang={lang} activeKey={activeKey} currentPath={currentPath} />
       <main class="main-workspace">
         <slot />
       </main>
+      <footer class="site-footer">
+        {t.footerCopy}
+      </footer>
     </div>
     <ImageLightbox lang={lang} />
   </body>

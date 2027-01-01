@@ -1,0 +1,283 @@
+---
+import { UI, switchLangPath, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  activeKey: 'home' | 'download' | 'articles' | 'reviews';
+  currentPath: string;
+}
+
+const { lang, activeKey, currentPath } = Astro.props;
+const t = UI[lang];
+const otherLang: Lang = lang === 'ar' ? 'en' : 'ar';
+const langHref = switchLangPath(currentPath, otherLang);
+const homeHref = lang === 'ar' ? '/' : '/en/';
+---
+
+<header class="top-header celestial-card">
+  <div class="header-row">
+    <a href={homeHref} class="brand-link">
+      <img src="/media/logo.png" alt={t.siteFull} class="brand-logo" width="44" height="44" />
+      <span class="brand-text">
+        <span class="brand-title font-display-serif">{t.siteName}</span>
+        <span class="brand-sub">{t.siteTagline}</span>
+      </span>
+    </a>
+
+    <nav aria-label={t.navAria} class="top-nav top-nav-desktop">
+      {t.nav.map((item) => {
+        const isActive = item.key === activeKey;
+        return (
+          <a
+            href={item.href}
+            class:list={['nav-pill', isActive && 'aero-gel-aqua nav-pill-active']}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="header-controls">
+      <a href={langHref} class="aero-pill-chip ctrl-pill" hreflang={otherLang}>
+        <svg class="ctrl-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+        <span>{t.langSwitchLabel}</span>
+      </a>
+
+      <button
+        type="button"
+        class="aero-pill-chip ctrl-icon-btn"
+        data-theme-toggle
+        aria-label={t.themeToggleLabel}
+        title={t.themeToggleLabel}
+      >
+        <!-- Sun icon displayed in dark mode (click switches to light) -->
+        <svg class="ctrl-icon icon-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+        </svg>
+        <!-- Moon icon displayed in light mode (click switches to dark) -->
+        <svg class="ctrl-icon icon-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Compact horizontal pill bar for mobile & tablet viewports -->
+  <nav aria-label={t.navAria} class="top-nav top-nav-mobile">
+    {t.nav.map((item) => {
+      const isActive = item.key === activeKey;
+      return (
+        <a
+          href={item.href}
+          class:list={['nav-pill', isActive && 'aero-gel-aqua nav-pill-active']}
+          aria-current={isActive ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      );
+    })}
+  </nav>
+</header>
+
+<script>
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('mohaffez-theme', next);
+      } catch {}
+    });
+  });
+</script>
+
+<style>
+  .top-header {
+    border-radius: 1rem;
+    padding: 0.875rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    view-transition-name: top-header;
+  }
+
+  @media (min-width: 64rem) {
+    .top-header {
+      padding: 0.875rem 1.25rem;
+    }
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+    text-decoration: none;
+    color: var(--text-main);
+  }
+
+  .brand-link:hover {
+    color: var(--text-main);
+  }
+
+  .brand-logo {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    object-fit: contain;
+    background: #fffcf5;
+    border: 1px solid var(--border-gold);
+    padding: 0.15rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-nav {
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .top-nav-desktop {
+    display: none;
+  }
+
+  .top-nav-mobile {
+    display: flex;
+    overflow-x: auto;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-subtle);
+    scrollbar-width: none;
+  }
+
+  .top-nav-mobile::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .top-nav-desktop {
+      display: flex;
+    }
+
+    .top-nav-mobile {
+      display: none;
+    }
+  }
+
+  .nav-pill {
+    padding: 0.42rem 0.9rem;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--text-main);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: opacity 160ms ease, background-color 160ms ease;
+  }
+
+  .nav-pill:not(.nav-pill-active):hover {
+    opacity: 0.8;
+    color: var(--text-main);
+    background: var(--emerald-bg);
+  }
+
+  .nav-pill-active {
+    padding-inline: 1rem;
+    color: #ffffff;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .ctrl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 160ms ease, transform 160ms ease;
+  }
+
+  .ctrl-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    padding: 0;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: filter 160ms ease, transform 160ms ease;
+  }
+
+  .ctrl-pill:hover,
+  .ctrl-icon-btn:hover {
+    color: var(--text-main);
+    filter: brightness(1.08);
+  }
+
+  .ctrl-icon {
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  /* Show sun icon in dark theme, moon icon in light theme */
+  .icon-moon {
+    display: none;
+  }
+
+  :global(html[data-theme="light"]) .icon-sun {
+    display: none;
+  }
+
+  :global(html[data-theme="light"]) .icon-moon {
+    display: block;
+  }
+</style>

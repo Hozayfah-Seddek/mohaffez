@@ -6,27 +6,8 @@
     <title>المحفز لتلاوة القرآن الكريم</title>
     <link rel="icon" href="./assets/mohaffez.ico" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <style>
-      /* Document-relative asset URLs work identically in Vite dev, Tauri, and /app/ */
-      @font-face {
-        font-family: 'MohaffezQuran';
-        src: local('me_quran'), url('./assets/lateef-regular.ttf') format('truetype');
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'MohaffezHeading';
-        src: url('./assets/parastoo-bold.woff2') format('woff2');
-        font-weight: 700;
-        font-display: swap;
-      }
-      :root {
-        --img-corner: url('./assets/border-corner.bmp');
-        --img-edge: url('./assets/border-edge.bmp');
-        --img-tile: url('./assets/bg-tile.png');
-      }
-    </style>
-    <script type="module" crossorigin src="./assets/index-4VwOECWk.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-OsefA32O.css">
+    <script type="module" crossorigin src="./assets/index-DzmF1ffu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ChYOzB1_.css">
   </head>
   <body>
     <div id="app" class="app-shell">
@@ -131,7 +112,7 @@
 
           <div class="border-cell edge-l"></div>
           <div class="page-viewport" id="page-viewport">
-            <article class="page-content" id="page-content" tabindex="0" aria-live="polite"></article>
+            <article class="page-content" id="page-content" lang="ar" dir="rtl" tabindex="0" aria-live="polite"></article>
           </div>
           <div class="border-cell edge-r"></div>
 
@@ -174,19 +155,20 @@
             <button type="button" id="btn-elapsed" class="elapsed-label" title="Click to reset"></button>
           </div>
 
-          <!-- Prev / Play-Stop / Next + Search -->
-          <div class="transport-cluster">
-            <button type="button" id="btn-prev" class="classic-btn nav-btn" title="Previous Page">
-              <img src="./assets/prev.ico" alt="" class="btn-ico" />
+          <!-- Qur'an is always RTL: Left = Next (forward), Right = Previous (back) -->
+          <div class="transport-cluster" dir="ltr">
+            <button type="button" id="btn-next" class="classic-btn nav-btn" title="Next Page" aria-label="Next Page">
+              <svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
             </button>
-            <button type="button" id="btn-recite" class="classic-btn nav-btn recite-btn" title="Recite / Stop">
-              <img src="./assets/play.ico" alt="" class="btn-ico" id="recite-ico" />
+            <button type="button" id="btn-recite" class="classic-btn nav-btn recite-btn" title="Recite / Stop" aria-label="Recite">
+              <svg id="recite-svg-play" class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="recite-svg-stop" class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
             </button>
-            <button type="button" id="btn-next" class="classic-btn nav-btn" title="Next Page">
-              <img src="./assets/next.ico" alt="" class="btn-ico" />
+            <button type="button" id="btn-prev" class="classic-btn nav-btn" title="Previous Page" aria-label="Previous Page">
+              <svg class="nav-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
             </button>
             <button type="button" id="btn-search" class="classic-btn search-btn">
-              <img src="./assets/search.ico" alt="" class="btn-ico" />
+              <svg class="nav-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <span data-i18n="search">بحث</span>
             </button>
           </div>
@@ -199,12 +181,13 @@
 
         <!-- Compact Classic Audio Bar -->
         <div class="audio-strip">
-          <button type="button" id="btn-audio-play" class="audio-mini-btn" aria-label="Play/Pause">▶</button>
-          <button type="button" id="btn-audio-stop" class="audio-mini-btn" aria-label="Stop">■</button>
           <input type="range" id="audio-seek" min="0" max="100" value="0" step="0.5" aria-label="Seek" />
           <span id="audio-time" class="audio-time">00:00</span>
           <div class="volume-control">
-            <button type="button" id="btn-audio-mute" class="audio-mini-btn" aria-label="Mute">🔊</button>
+            <button type="button" id="btn-audio-mute" class="audio-mini-btn" aria-label="Mute">
+              <svg id="vol-svg-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <svg id="vol-svg-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
             <input type="range" id="audio-volume" min="0" max="100" value="100" step="1" aria-label="Volume" />
           </div>
           <button type="button" id="btn-reader-label" class="reader-pill"></button>

@@ -9,218 +9,427 @@ const { lang } = Astro.props;
 const d = UI[lang].download;
 ---
 
-<div class="stack-lg">
-  <section class="card">
-    <h1>{d.title}</h1>
-    <p class="muted">{d.subtitle}</p>
+<div class="download-stack">
+  <!-- Top Panel: 3-Column Editions Grid -->
+  <section class="editions-panel celestial-card lattice-pattern">
+    <header class="editions-header">
+      <h1 class="font-display-serif">{d.title}</h1>
+      <p class="editions-sub">{d.subtitle}</p>
+    </header>
 
-    <div class="dl-grid">
-      <div class="dl-box dl-primary">
-        <h2>{d.webAppTitle}</h2>
-        <p>{d.webAppDesc}</p>
-        <ul class="dl-points">
-          {d.webAppFeatures.map((pt) => <li>{pt}</li>)}
-        </ul>
-        <div class="dl-actions">
-          <a href="/app/" class="btn-primary">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm4 16h8" />
+    <div class="editions-grid">
+      <!-- 1. Web Edition (highlighted gold frame) -->
+      <article class="edition-card celestial-gold-frame">
+        <div class="edition-body">
+          <h2 class="edition-title font-display-serif">{d.webAppTitle}</h2>
+          <p class="edition-desc">{d.webAppDesc}</p>
+          <ul class="edition-points">
+            {d.webAppFeatures.map((pt) => <li>{pt}</li>)}
+          </ul>
+        </div>
+        <div class="edition-actions">
+          <a href="/app/" class="aero-gel-emerald edition-btn">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8m-4-4v4" />
             </svg>
             <span>{d.webAppBtn}</span>
           </a>
         </div>
-      </div>
+      </article>
 
-      <div class="dl-box">
-        <h2>{d.desktopTitle}</h2>
-        <p>{d.desktopDesc}</p>
-        <ul class="dl-points">
-          {d.desktopFeatures.map((pt) => <li>{pt}</li>)}
-        </ul>
-        <div class="dl-actions">
-          <a href="/downloads/Mohaffez-6.0.0-linux-x86_64.tar.gz" download class="btn-primary">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+      <!-- 2. Modern Desktop Edition -->
+      <article class="edition-card celestial-card">
+        <div class="edition-body">
+          <h2 class="edition-title font-display-serif">{d.desktopTitle}</h2>
+          <p class="edition-desc">{d.desktopDesc}</p>
+          <ul class="edition-points">
+            {d.desktopFeatures.map((pt) => <li>{pt}</li>)}
+          </ul>
+        </div>
+        <div class="edition-actions">
+          <a href="/downloads/Mohaffez-6.0.0-linux-x86_64.tar.gz" download class="aero-gel-emerald edition-btn">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
             </svg>
             <span>{d.desktopLinuxBtn}</span>
           </a>
-          <a href="https://github.com/Hozayfah-Seddek/mohaffez/releases/latest" target="_blank" rel="noopener" class="btn-secondary">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          <a href="https://github.com/Hozayfah-Seddek/mohaffez/releases/latest" target="_blank" rel="noopener" class="aero-gel-aqua edition-btn">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8m-4-4v4" />
             </svg>
             <span>{d.desktopWinBtn}</span>
           </a>
         </div>
-      </div>
+      </article>
 
-      <div class="dl-box">
-        <h2>{d.installerTitle}</h2>
-        <p>{d.installerDesc}</p>
-        <div class="dl-actions">
-          <a href="/downloads/MohaffezSetup5.66.exe" download class="btn-secondary">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+      <!-- 3. Classic Legacy Edition -->
+      <article class="edition-card celestial-card">
+        <div class="edition-body">
+          <h2 class="edition-title font-display-serif">{d.installerTitle}</h2>
+          <p class="edition-desc">{d.installerDesc}</p>
+        </div>
+        <div class="edition-actions">
+          <a href="/downloads/MohaffezSetup5.66.exe" download class="aero-gel-aqua edition-btn">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
             </svg>
             <span>{d.installerBtn}</span>
           </a>
         </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Bottom Split: FAQ Accordion + Selected Islamic Resources -->
+  <section class="lower-grid">
+    <div class="faq-panel celestial-card">
+      <h2 class="panel-heading font-display-serif">{d.faqTitle}</h2>
+      <div class="faq-list">
+        {d.faqs.map((item, idx) => (
+          <details class="faq-item celestial-gold-frame" open={idx === 0}>
+            <summary class="faq-summary">
+              <svg class="faq-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+              <span>{item.q}</span>
+            </summary>
+            <p class="faq-answer">{item.a}</p>
+          </details>
+        ))}
       </div>
     </div>
-  </section>
 
-  <section class="card">
-    <h2>{d.faqTitle}</h2>
-    <div class="faq-list">
-      {d.faqs.map((item) => (
-        <details class="faq-item" open>
-          <summary>{item.q}</summary>
-          <p>{item.a}</p>
-        </details>
-      ))}
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>{d.filesTitle}</h2>
-    <p class="muted">{d.filesNote}</p>
-    <ul class="files-list">
-      {d.files.map((item) => (
-        <li>
-          <a href={item.file} download class="file-link">
-            <span class="file-label">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-              </svg>
-              <span>{item.label}</span>
-            </span>
-            <span class="file-meta" dir="ltr">{item.meta}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <aside class="files-panel celestial-gold-frame">
+      <div class="files-header">
+        <h2 class="files-heading font-display-serif">{d.filesTitle}</h2>
+        <p class="files-note">{d.filesNote}</p>
+      </div>
+      <ul class="files-list">
+        {d.files.map((item) => (
+          <li>
+            <a href={item.file} download class="file-card celestial-card">
+              <span class="file-label">
+                <svg class="file-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+                <span>{item.label}</span>
+              </span>
+              <span class="file-meta aero-pill-chip" dir="ltr">{item.meta}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
   </section>
 </div>
 
 <style>
-  .stack-lg {
+  .download-stack {
     display: flex;
     flex-direction: column;
+    gap: 2rem;
+  }
+
+  /* =========================================================
+   * Top Panel: Editions
+   * ========================================================= */
+
+  .editions-panel {
+    border-radius: 1.5rem;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .editions-panel {
+      padding: 2.25rem;
+    }
+  }
+
+  .editions-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .editions-header h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.25;
+  }
+
+  .editions-sub {
+    margin: 0;
+    color: var(--text-muted);
+    max-width: 52rem;
+    text-wrap: pretty;
+  }
+
+  .editions-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 64rem) {
+    .editions-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .edition-card {
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 1.5rem;
   }
 
-  .muted {
-    color: var(--text-secondary);
-  }
-
-  .dl-grid {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1.25rem;
-  }
-
-  .dl-box {
-    padding: 1.25rem;
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-  }
-
-  .dl-primary {
-    background: var(--bg-mint-subtle);
-    border-color: var(--brand-mint);
-  }
-
-  .dl-points {
-    margin: 0.5rem 0 0;
-    padding-inline-start: 1.2rem;
-    color: var(--text-secondary);
+  .edition-body {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.75rem;
   }
 
-  .dl-actions {
+  .edition-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .edition-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  .edition-points {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .edition-points li {
+    position: relative;
+    padding-inline-start: 1.15rem;
+  }
+
+  .edition-points li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.15rem;
+    top: 0.62em;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 9999px;
+    background: var(--emerald-soft);
+  }
+
+  .edition-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .edition-btn {
+    width: 100%;
+    padding: 0.8rem 1.1rem;
+    border-radius: 9999px;
+    font-size: 0.88rem;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  /* =========================================================
+   * Bottom Split: FAQ + Resources
+   * ========================================================= */
+
+  .lower-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .lower-grid {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+
+  .faq-panel {
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  @media (min-width: 40rem) {
+    .faq-panel {
+      padding: 2rem;
+    }
+  }
+
+  .panel-heading {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.3vw, 1.75rem);
   }
 
   .faq-list {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 1rem;
+    gap: 0.85rem;
   }
 
   .faq-item {
+    border-radius: 1rem;
     padding: 1rem 1.2rem;
-    border-radius: var(--radius-md);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
   }
 
-  .faq-item summary {
-    font-family: var(--font-display);
-    font-weight: 700;
+  .faq-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
     cursor: pointer;
-    color: var(--accent-wood);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--text-main);
   }
 
-  .faq-item p {
-    margin: 0.65rem 0 0;
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-chevron {
+    color: var(--gold);
+    flex-shrink: 0;
+    transition: transform 180ms var(--ease-out-quart);
+  }
+
+  :global(html[dir="rtl"]) .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(90deg);
+  }
+
+  .faq-answer {
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.55rem;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  .files-panel {
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  @media (min-width: 40rem) {
+    .files-panel {
+      padding: 2rem;
+    }
+  }
+
+  .files-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .files-heading {
+    margin: 0;
+    font-size: clamp(1.4rem, 2.2vw, 1.65rem);
+    color: var(--gold);
+  }
+
+  .files-note {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
   }
 
   .files-list {
     list-style: none;
-    margin: 0.9rem 0 0;
+    margin: 0;
     padding: 0;
-    display: grid;
-    gap: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
   }
 
-  .file-link {
+  .file-card {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.45rem 1rem;
-    padding: 0.65rem 0.95rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-primary);
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.95rem;
     text-decoration: none;
-    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 180ms var(--ease-out-quart), box-shadow 180ms ease;
+    color: var(--text-main);
+    transition: border-color 160ms ease, transform 180ms var(--ease-out-quart), filter 160ms ease;
   }
 
-  .file-link:hover {
-    border-color: var(--brand-mint);
-    background: var(--bg-mint-subtle);
-    color: var(--brand-mint);
-    box-shadow: var(--shadow-lift);
+  .file-card:hover {
+    border-color: var(--border-gold);
+    color: var(--text-main);
+    filter: brightness(1.04);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .file-link:hover {
+    .file-card:hover {
       transform: translateY(-2px);
     }
 
-    .file-link:active {
-      transform: scale(0.985);
+    .file-card:active {
+      transform: scale(0.99);
     }
   }
 
   .file-label {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
+    font-size: 0.9rem;
     font-weight: 600;
+    min-width: 0;
+  }
+
+  .file-icon {
+    color: var(--emerald-soft);
+    flex-shrink: 0;
   }
 
   .file-meta {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+    padding: 0.22rem 0.6rem;
+    border-radius: 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
     white-space: nowrap;
+    flex-shrink: 0;
   }
 </style>
