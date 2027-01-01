@@ -152,7 +152,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
   .field-row {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   }
 
   .field {
@@ -208,7 +208,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
     margin-top: 1rem;
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
 
   .review-card {
@@ -216,18 +216,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
     border-radius: var(--radius-md);
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    transition: border-color 180ms ease, transform 200ms var(--ease-out-quart), box-shadow 200ms ease;
-  }
-
-  .review-card:hover {
-    border-color: var(--accent-wood);
-    box-shadow: var(--shadow-lift);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .review-card:hover {
-      transform: translateY(-2px);
-    }
   }
 
   .review-author {

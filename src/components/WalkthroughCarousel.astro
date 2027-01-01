@@ -77,6 +77,8 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
         ))}
       </div>
 
+      <span class="rb-mobile-counter" data-mobile-counter dir="ltr">1 / {images.length}</span>
+
       <button type="button" class="rb-arrow" data-next aria-label={nextLabel}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d={dir === 'rtl' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'} />
@@ -101,6 +103,7 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
     const fills = Array.from(root.querySelectorAll<HTMLElement>('[data-fill]'));
     const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]');
     const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]');
+    const mobileCounter = root.querySelector<HTMLElement>('[data-mobile-counter]');
     if (!viewport || slides.length === 0) return;
 
     const total = slides.length;
@@ -139,6 +142,9 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
         slides[i].classList.toggle('rb-slide-active', i === shown);
         const scale = i < shown ? 1 : i === shown ? progress : 0;
         fills[i].style.transform = `scaleX(${scale})`;
+      }
+      if (mobileCounter) {
+        mobileCounter.textContent = `${shown + 1} / ${total}`;
       }
     }
 
@@ -436,10 +442,27 @@ const expandLabel = lang === 'ar' ? 'عرض بالحجم الكامل' : 'View f
   }
 
   .rb-bars {
-    display: flex;
+    display: none;
     min-width: 0;
     flex: 1;
     gap: 0.3rem;
+  }
+
+  .rb-mobile-counter {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 36rem) {
+    .rb-bars {
+      display: flex;
+    }
+
+    .rb-mobile-counter {
+      display: none;
+    }
   }
 
   .rb-bar {

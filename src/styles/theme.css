@@ -325,6 +325,7 @@ html {
   font-size: 16px;
   accent-color: var(--brand-mint);
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -332,6 +333,7 @@ body {
   font-size: var(--body-size);
   line-height: var(--body-leading);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4 {
@@ -391,10 +393,17 @@ mark {
 .shell {
   max-width: var(--shell-max);
   margin-inline: auto;
-  padding: 1.25rem 1rem 3rem;
+  padding: 0.85rem 0.75rem 2.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.15rem;
+}
+
+@media (min-width: 40rem) {
+  .shell {
+    padding: 1.25rem 1.15rem 3rem;
+    gap: 1.5rem;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -424,20 +433,46 @@ mark {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 0.85rem;
+  padding: 0.75rem;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
+  gap: 0.65rem;
+}
+
+.side-nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
+  padding: 0.2rem 0.35rem 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 64rem) {
+  .side-nav-card {
+    padding: 0.85rem;
+    gap: 0.75rem;
+  }
+
+  .side-nav-top {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .side-nav-brand {
+    padding: 0.35rem 0.5rem 0.65rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
 }
 
 .side-nav-brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.35rem 0.5rem 0.65rem;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 0.65rem;
+  min-width: 0;
 }
 
 .brand-link {
@@ -537,10 +572,25 @@ mark {
 .side-nav-controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--border-subtle);
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.side-nav-controls-desktop {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .side-nav-controls-mobile {
+    display: none;
+  }
+
+  .side-nav-controls-desktop {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-subtle);
+  }
 }
 
 .ctrl-btn {
@@ -589,8 +639,14 @@ mark {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 1.5rem;
+  padding: 1.1rem;
   box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 40rem) {
+  .card {
+    padding: 1.5rem;
+  }
 }
 
 .card-wood {

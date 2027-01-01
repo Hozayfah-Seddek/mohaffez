@@ -66,8 +66,14 @@ const slides = Array.from({ length: 18 }, (_, i) => `/media/slide-${String(i + 1
   .article-body {
     min-width: 0;
     flex: 1;
-    padding: 1.75rem;
+    padding: 1.15rem;
     view-transition-name: article-content;
+  }
+
+  @media (min-width: 40rem) {
+    .article-body {
+      padding: 1.75rem;
+    }
   }
 
   .article-header {
