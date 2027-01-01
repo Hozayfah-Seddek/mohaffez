@@ -3,6 +3,10 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+target/
+
+# Legacy archive (contains old credentials and signing keys)
+desktop/1Mohaffez*
 
 # Environment
 .env

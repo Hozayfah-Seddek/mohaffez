@@ -1,0 +1,226 @@
+---
+import { UI, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = UI[lang].download;
+---
+
+<div class="stack-lg">
+  <section class="card">
+    <h1>{d.title}</h1>
+    <p class="muted">{d.subtitle}</p>
+
+    <div class="dl-grid">
+      <div class="dl-box dl-primary">
+        <h2>{d.webAppTitle}</h2>
+        <p>{d.webAppDesc}</p>
+        <ul class="dl-points">
+          {d.webAppFeatures.map((pt) => <li>{pt}</li>)}
+        </ul>
+        <div class="dl-actions">
+          <a href="/app/" class="btn-primary">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm4 16h8" />
+            </svg>
+            <span>{d.webAppBtn}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="dl-box">
+        <h2>{d.desktopTitle}</h2>
+        <p>{d.desktopDesc}</p>
+        <ul class="dl-points">
+          {d.desktopFeatures.map((pt) => <li>{pt}</li>)}
+        </ul>
+        <div class="dl-actions">
+          <a href="/downloads/Mohaffez-6.0.0-linux-x86_64.tar.gz" download class="btn-primary">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span>{d.desktopLinuxBtn}</span>
+          </a>
+          <a href="https://github.com/Hozayfah-Seddek/mohaffez/releases/latest" target="_blank" rel="noopener" class="btn-secondary">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span>{d.desktopWinBtn}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="dl-box">
+        <h2>{d.installerTitle}</h2>
+        <p>{d.installerDesc}</p>
+        <div class="dl-actions">
+          <a href="/downloads/MohaffezSetup5.66.exe" download class="btn-secondary">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span>{d.installerBtn}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{d.faqTitle}</h2>
+    <div class="faq-list">
+      {d.faqs.map((item) => (
+        <details class="faq-item" open>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{d.filesTitle}</h2>
+    <p class="muted">{d.filesNote}</p>
+    <ul class="files-list">
+      {d.files.map((item) => (
+        <li>
+          <a href={item.file} download class="file-link">
+            <span class="file-label">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              <span>{item.label}</span>
+            </span>
+            <span class="file-meta" dir="ltr">{item.meta}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<style>
+  .stack-lg {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .muted {
+    color: var(--text-secondary);
+  }
+
+  .dl-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .dl-box {
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .dl-primary {
+    background: var(--bg-mint-subtle);
+    border-color: var(--brand-mint);
+  }
+
+  .dl-points {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.2rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .dl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .faq-item {
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .faq-item summary {
+    font-family: var(--font-display);
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--accent-wood);
+  }
+
+  .faq-item p {
+    margin: 0.65rem 0 0;
+  }
+
+  .files-list {
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .file-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 1rem;
+    padding: 0.65rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 180ms var(--ease-out-quart), box-shadow 180ms ease;
+  }
+
+  .file-link:hover {
+    border-color: var(--brand-mint);
+    background: var(--bg-mint-subtle);
+    color: var(--brand-mint);
+    box-shadow: var(--shadow-lift);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .file-link:hover {
+      transform: translateY(-2px);
+    }
+
+    .file-link:active {
+      transform: scale(0.985);
+    }
+  }
+
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+  }
+
+  .file-meta {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+</style>

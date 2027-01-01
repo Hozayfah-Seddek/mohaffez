@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>المحفز لتلاوة القرآن الكريم</title>
+    <link rel="icon" href="./assets/mohaffez.ico" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <style>
+      /* Document-relative asset URLs work identically in Vite dev, Tauri, and /app/ */
+      @font-face {
+        font-family: 'MohaffezQuran';
+        src: local('me_quran'), url('./assets/lateef-regular.ttf') format('truetype');
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'MohaffezHeading';
+        src: url('./assets/parastoo-bold.woff2') format('woff2');
+        font-weight: 700;
+        font-display: swap;
+      }
+      :root {
+        --img-corner: url('./assets/border-corner.bmp');
+        --img-edge: url('./assets/border-edge.bmp');
+        --img-tile: url('./assets/bg-tile.png');
+      }
+    </style>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Classic top menu bar -->
+      <header class="menubar" role="menubar">
+        <nav class="menu-groups">
+          <div class="menu-item" data-menu="goto">
+            <button type="button" class="menu-trigger" data-i18n="menuGoto">انتقال إلى</button>
+            <div class="menu-dropdown" role="menu">
+              <button type="button" data-action="prev-page" data-i18n="prevPage">الصفحة السابقة</button>
+              <button type="button" data-action="next-page" data-i18n="nextPage">الصفحة التالية</button>
+              <hr />
+              <button type="button" data-action="goto-page" data-i18n="gotoPage">انتقل إلى صفحة</button>
+              <button type="button" data-action="goto-juz" data-i18n="gotoPart">انتقل إلى جزء</button>
+              <button type="button" data-action="goto-ayah" data-i18n="gotoVerse">انتقل إلى آية</button>
+              <button type="button" data-action="saved-pos" data-i18n="savedPosition">الموضع المحفوظ</button>
+              <hr />
+              <button type="button" data-action="open-search" data-i18n="search">بحث</button>
+              <hr class="desktop-only" />
+              <button type="button" class="desktop-only" data-action="exit-app" data-i18n="exit">خروج</button>
+            </div>
+          </div>
+
+          <div class="menu-item" data-menu="options">
+            <button type="button" class="menu-trigger" data-i18n="menuOptions">خيارات</button>
+            <div class="menu-dropdown" role="menu">
+              <button type="button" data-action="toggle-recite" id="menu-recite-btn" data-i18n="recite">تلاوة</button>
+              <button type="button" data-action="open-reciters" data-i18n="readerSelect">اختيار القارئ</button>
+              <hr />
+              <label class="menu-check">
+                <input type="checkbox" id="chk-repeat-page" />
+                <span data-i18n="repeatPage">تكرار الصفحة</span>
+              </label>
+              <label class="menu-check">
+                <input type="checkbox" id="chk-continue-recite" />
+                <span data-i18n="continueRecite">استمرار التلاوة</span>
+              </label>
+              <label class="menu-check">
+                <input type="checkbox" id="chk-without-tashkil" />
+                <span data-i18n="withoutTashkil">بدون تشكيل</span>
+              </label>
+              <hr />
+              <button type="button" data-action="copy-selection" data-i18n="copy">نسخ</button>
+              <button type="button" data-action="toggle-qyam" id="menu-qyam-btn" data-i18n="qyam">صلاة القيام</button>
+              <button type="button" class="desktop-only" data-action="open-shutdown" data-i18n="turnOff">إيقاف تشغيل النظام...</button>
+              <hr />
+              <button type="button" data-action="open-options" data-i18n="settings">إعدادات</button>
+            </div>
+          </div>
+
+          <div class="menu-item" data-menu="lang">
+            <button type="button" class="menu-trigger" data-i18n="menuLang">اللغة Language</button>
+            <div class="menu-dropdown" role="menu">
+              <button type="button" data-lang="ar">العربية</button>
+              <button type="button" data-lang="en">English</button>
+              <button type="button" data-lang="de">Deutsch</button>
+              <button type="button" data-lang="it">Italiano</button>
+              <button type="button" data-lang="ur">اردو</button>
+            </div>
+          </div>
+
+          <div class="menu-item" data-menu="help">
+            <button type="button" class="menu-trigger" data-i18n="menuHelp">مساعدة</button>
+            <div class="menu-dropdown" role="menu">
+              <button type="button" data-action="open-website" data-i18n="webPage">موقع البرنامج</button>
+              <button type="button" data-action="open-about" data-i18n="about">حول البرنامج</button>
+            </div>
+          </div>
+        </nav>
+
+        <a class="menubar-site" href="https://mohaffez.com" target="_blank" rel="noopener">www.mohaffez.com</a>
+      </header>
+
+      <!-- Classic navigation header strip -->
+      <section class="nav-strip">
+        <div class="nav-group">
+          <label for="sel-surah" data-i18n="surah">السورة</label>
+          <select id="sel-surah"></select>
+          <label for="sel-ayah" data-i18n="ayah">الآية</label>
+          <select id="sel-ayah"></select>
+        </div>
+
+        <div class="brand-banner" id="brand-banner">
+          <img src="./assets/title-ar.gif" alt="المحفز لتلاوة القرآن الكريم" class="brand-gif" id="brand-gif" />
+          <span class="brand-text" id="brand-text" data-i18n="appTitle">المحفز لتلاوة القرآن الكريم</span>
+        </div>
+
+        <div class="nav-group">
+          <label for="sel-juz" data-i18n="juz">الجزء</label>
+          <select id="sel-juz"></select>
+          <label for="sel-page" data-i18n="page">الصفحة</label>
+          <select id="sel-page"></select>
+        </div>
+      </section>
+
+      <!-- Main Mushaf Frame (Classic ornate border OR tile backdrop) -->
+      <main class="mushaf-stage" id="mushaf-stage">
+        <div class="frame-grid" id="frame-grid">
+          <div class="border-cell corner-tl"></div>
+          <div class="border-cell edge-t"></div>
+          <div class="border-cell corner-tr"></div>
+
+          <div class="border-cell edge-l"></div>
+          <div class="page-viewport" id="page-viewport">
+            <article class="page-content" id="page-content" tabindex="0" aria-live="polite"></article>
+          </div>
+          <div class="border-cell edge-r"></div>
+
+          <div class="border-cell corner-dl"></div>
+          <div class="border-cell edge-d"></div>
+          <div class="border-cell corner-dr"></div>
+        </div>
+      </main>
+
+      <!-- Search Results Drawer -->
+      <section class="search-drawer" id="search-drawer" hidden>
+        <div class="search-drawer-header">
+          <span id="search-count-label"></span>
+          <button type="button" id="btn-close-search" class="classic-btn small">×</button>
+        </div>
+        <div class="search-results-wrap">
+          <table class="search-table">
+            <thead>
+              <tr>
+                <th data-i18n="surah">السورة</th>
+                <th data-i18n="ayah">الآية</th>
+                <th data-i18n="page">الصفحة</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="search-results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Classic Bottom Control Bar -->
+      <footer class="bottom-panel">
+        <div class="controls-row">
+          <!-- Werd Mark + Elapsed Timer -->
+          <div class="werd-cluster">
+            <button type="button" id="btn-mark-page" class="classic-btn werd-btn">
+              <img src="./assets/flag.ico" alt="" class="btn-ico" />
+              <span data-i18n="markPage">حفظ الموضع</span>
+            </button>
+            <button type="button" id="btn-elapsed" class="elapsed-label" title="Click to reset"></button>
+          </div>
+
+          <!-- Prev / Play-Stop / Next + Search -->
+          <div class="transport-cluster">
+            <button type="button" id="btn-prev" class="classic-btn nav-btn" title="Previous Page">
+              <img src="./assets/prev.ico" alt="" class="btn-ico" />
+            </button>
+            <button type="button" id="btn-recite" class="classic-btn nav-btn recite-btn" title="Recite / Stop">
+              <img src="./assets/play.ico" alt="" class="btn-ico" id="recite-ico" />
+            </button>
+            <button type="button" id="btn-next" class="classic-btn nav-btn" title="Next Page">
+              <img src="./assets/next.ico" alt="" class="btn-ico" />
+            </button>
+            <button type="button" id="btn-search" class="classic-btn search-btn">
+              <img src="./assets/search.ico" alt="" class="btn-ico" />
+              <span data-i18n="search">بحث</span>
+            </button>
+          </div>
+
+          <!-- Timer progress bar (Qiyam / Shutdown) -->
+          <div class="timer-cluster">
+            <progress id="timer-pb" max="100" value="0" hidden title="Click to cancel"></progress>
+          </div>
+        </div>
+
+        <!-- Compact Classic Audio Bar -->
+        <div class="audio-strip">
+          <button type="button" id="btn-audio-play" class="audio-mini-btn" aria-label="Play/Pause">▶</button>
+          <button type="button" id="btn-audio-stop" class="audio-mini-btn" aria-label="Stop">■</button>
+          <input type="range" id="audio-seek" min="0" max="100" value="0" step="0.5" aria-label="Seek" />
+          <span id="audio-time" class="audio-time">00:00</span>
+          <div class="volume-control">
+            <button type="button" id="btn-audio-mute" class="audio-mini-btn" aria-label="Mute">🔊</button>
+            <input type="range" id="audio-volume" min="0" max="100" value="100" step="1" aria-label="Volume" />
+          </div>
+          <button type="button" id="btn-reader-label" class="reader-pill"></button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Search Modal -->
+    <dialog id="dlg-search" class="classic-dialog">
+      <form method="dialog" id="form-search">
+        <h3 data-i18n="search">بحث</h3>
+        <label for="inp-search" data-i18n="inputWordToFind">أدخل الكلمة/العبارة التي تريد البحث عنها</label>
+        <input type="search" id="inp-search" dir="rtl" autocomplete="off" required />
+        <div class="dialog-actions">
+          <button type="submit" class="classic-btn" data-i18n="optOk">موافق</button>
+          <button type="button" class="classic-btn" data-close="dlg-search" data-i18n="optCancel">إلغاء</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Reciter Picker Modal -->
+    <dialog id="dlg-reciters" class="classic-dialog reciters-dialog">
+      <h3 data-i18n="readerSelect">اختيار القارئ</h3>
+      <div id="reciters-list" class="reciters-list"></div>
+      <div class="dialog-actions">
+        <button type="button" class="classic-btn" data-close="dlg-reciters" data-i18n="optCancel">إلغاء</button>
+      </div>
+    </dialog>
+
+    <!-- Options Modal -->
+    <dialog id="dlg-options" class="classic-dialog options-dialog">
+      <form id="form-options">
+        <h3 data-i18n="optTitle">إعدادات</h3>
+        <div class="options-grid">
+          <label class="opt-check desktop-only">
+            <input type="checkbox" id="opt-startup" />
+            <span data-i18n="optStartup">تشغيل مع بدء ويندوز</span>
+          </label>
+          <label class="opt-check">
+            <input type="checkbox" id="opt-autosize" />
+            <span data-i18n="optAutoSizeFont">تكبير الخط تلقائياً</span>
+          </label>
+          <label class="opt-check">
+            <input type="checkbox" id="opt-othmani" />
+            <span data-i18n="optOthmani">الرسم العثماني</span>
+          </label>
+          <label class="opt-check">
+            <input type="checkbox" id="opt-select-ayah" />
+            <span data-i18n="optSelectAyah">تظليل الآية الحالية</span>
+          </label>
+          <label class="opt-check">
+            <input type="checkbox" id="opt-tile-bg" />
+            <span data-i18n="optTileBg">خلفية مزخرفة</span>
+          </label>
+
+          <label class="opt-row">
+            <span data-i18n="optQyamPeriod">مدة صفحة القيام (دقيقة)</span>
+            <input type="number" id="opt-qyam-mins" min="1" max="30" value="3" />
+          </label>
+          <label class="opt-row">
+            <span data-i18n="optBgColor">لون الصفحة</span>
+            <input type="color" id="opt-bg-color" value="#faf5e4" />
+          </label>
+          <label class="opt-row">
+            <span data-i18n="optTextColor">لون الخط</span>
+            <input type="color" id="opt-text-color" value="#000000" />
+          </label>
+          <label class="opt-row">
+            <span data-i18n="optFont">حجم الخط اليدوي</span>
+            <input type="number" id="opt-font-size" min="14" max="72" value="28" />
+          </label>
+          <div class="opt-row desktop-only">
+            <span data-i18n="optSoundFolder">مجلد الصوتيات المحلي</span>
+            <div class="folder-picker">
+              <input type="text" id="opt-sound-folder" readonly />
+              <button type="button" id="btn-pick-folder" class="classic-btn small">...</button>
+              <button type="button" id="btn-clear-folder" class="classic-btn small">×</button>
+            </div>
+          </div>
+        </div>
+        <div class="dialog-actions spread">
+          <button type="button" id="btn-reset-options" class="classic-btn" data-i18n="optReset">استعادة الافتراضي</button>
+          <div>
+            <button type="submit" class="classic-btn" data-i18n="optOk">موافق</button>
+            <button type="button" class="classic-btn" data-close="dlg-options" data-i18n="optCancel">إلغاء</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Werd Close Alarm Modal (Desktop + Web prompt) -->
+    <dialog id="dlg-werd-alarm" class="classic-dialog">
+      <h3 data-i18n="warning">تحذير</h3>
+      <p data-i18n="werdAlarm"></p>
+      <div class="dialog-actions">
+        <button type="button" id="btn-werd-read" class="classic-btn" data-i18n="optOk">موافق</button>
+        <button type="button" id="btn-werd-exit" class="classic-btn" data-i18n="exit">خروج</button>
+      </div>
+    </dialog>
+
+    <!-- About Modal -->
+    <dialog id="dlg-about" class="classic-dialog">
+      <h3 data-i18n="appTitle">المحفز لتلاوة القرآن الكريم</h3>
+      <p><strong>Mohaffez v6.0</strong></p>
+      <p>Quran text provided by <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.info</a> (CC BY-ND 3.0). Verbatim text preserved without modification.</p>
+      <p><a href="https://mohaffez.com" target="_blank" rel="noopener">https://mohaffez.com</a></p>
+      <div class="dialog-actions">
+        <button type="button" class="classic-btn" data-close="dlg-about" data-i18n="optOk">موافق</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

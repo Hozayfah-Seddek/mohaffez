@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mohaffez",
+  "version": "6.0.0",
+  "identifier": "com.mohaffez.desktop",
+  "build": {
+    "beforeDevCommand": "npm --prefix ../app run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm --prefix ../app run build",
+    "frontendDist": "../../app/dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "المحفز لتلاوة القرآن الكريم",
+        "width": 962,
+        "height": 728,
+        "maximized": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/icon.ico",
+      "icons/128x128.png",
+      "icons/32x32.png"
+    ],
+    "windows": {
+      "nsis": {
+        "compression": "lzma",
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

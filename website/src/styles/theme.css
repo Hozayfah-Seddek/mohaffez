@@ -1,0 +1,739 @@
+/* Mohaffez Theme & Typography
+ * Warm Mushaf Beige + Peppermint Mint + Wood Brown Accent + Cyan active-article highlight
+ * Bilingual RTL (Arabic default) & LTR (English), Light/Dark + Forced Colors Mode
+ */
+
+/* =========================================================
+ * Local Font Declarations (font-display: swap)
+ * ========================================================= */
+
+/* English Headings: JMH Typewriter */
+@font-face {
+  font-family: "JMH Typewriter";
+  src: url("/fonts/jmh-typewriter-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JMH Typewriter";
+  src: url("/fonts/jmh-typewriter-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* English Body / UI: Plus Jakarta Sans (Variable) */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-var.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-italic-var.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Arabic Headings: Parastoo (unicode-range scoped to Arabic blocks so Latin stays on English fonts) */
+@font-face {
+  font-family: "Parastoo";
+  src: url("/fonts/parastoo-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Parastoo";
+  src: url("/fonts/parastoo-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Parastoo";
+  src: url("/fonts/parastoo-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* Arabic Body & Qur'anic text: Lateef (unicode-range scoped to Arabic blocks) */
+@font-face {
+  font-family: "Lateef";
+  src: url("/fonts/lateef-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Lateef";
+  src: url("/fonts/lateef-medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Lateef";
+  src: url("/fonts/lateef-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* =========================================================
+ * Theme Tokens
+ * ========================================================= */
+
+:root {
+  color-scheme: light dark;
+
+  /* Arabic (default) stacks: clean standard system Arabic fonts */
+  --font-display: "Segoe UI", "Noto Sans Arabic", "SF Pro Arabic", Tahoma, system-ui, sans-serif;
+  --font-body: "Segoe UI", "Noto Sans Arabic", "SF Pro Arabic", Tahoma, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Menlo, monospace;
+
+  /* Balanced typography scale for standard Arabic fonts */
+  --body-size: 1.05rem;
+  --body-leading: 1.8;
+  --heading-weight: 700;
+  --h1-size: clamp(1.85rem, 3.2vw, 2.45rem);
+  --h2-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  --h3-size: clamp(1.12rem, 1.7vw, 1.3rem);
+
+  /* Raw palette — Mushaf Beige */
+  --beige-50: #fbf8f1;
+  --beige-100: #f5efe1;
+  --beige-200: #ebe1cb;
+  --beige-300: #d8c8a9;
+
+  /* Raw palette — Peppermint / Mint */
+  --mint-50: #edf7f2;
+  --mint-100: #d3eee1;
+  --mint-300: #7bc4a4;
+  --mint-600: #256f51;
+  --mint-700: #1c5840;
+
+  /* Raw palette — Wood Brown Accent */
+  --wood-100: #f0e3d3;
+  --wood-400: #9e683a;
+  --wood-600: #744720;
+  --wood-800: #4a2c12;
+
+  /* Semantic tokens — Light (Qistas hierarchy: darkest page -> lighter card -> lightest nested) */
+  --bg-page: #e5d8c0;
+  --bg-card: #f3ebdb;
+  --bg-surface: #fbf8f0;
+  --bg-elevated: #fbf8f0;
+  --bg-top: #ffffff;
+  --bg-mint-subtle: var(--mint-50);
+  --bg-wood-subtle: #eee0cd;
+
+  --text-primary: #221a12;
+  --text-secondary: #534435;
+  --text-on-mint: #ffffff;
+  --text-on-wood: #fffaf2;
+
+  --brand-mint: var(--mint-600);
+  --brand-mint-hover: var(--mint-700);
+  --accent-wood: var(--wood-600);
+  --accent-wood-hover: var(--wood-800);
+
+  /* Cyan active-article highlight (WCAG >= 5.0:1 on bg-page) */
+  --accent-cyan: #0b7a8c;
+  --accent-cyan-bg: #e5f5f8;
+
+  /* Non-text UI boundaries (>= 3:1 contrast) */
+  --border-subtle: #d5c7ad;
+  --border-strong: #8c775c;
+  --focus-ring: var(--mint-700);
+
+  --shadow-card: 0 1px 2px rgb(34 26 18 / 0.05), 0 6px 18px rgb(74 44 18 / 0.05);
+  --shadow-lift: 0 6px 18px rgb(34 26 18 / 0.1), 0 2px 6px rgb(34 26 18 / 0.06);
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --shell-max: 88rem;
+}
+
+/* Native Cross-Document View Transitions (MPA smooth switching) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(article-content) {
+    animation: 180ms var(--ease-out-quart) both vt-fade-out;
+  }
+
+  ::view-transition-new(article-content) {
+    animation: 280ms var(--ease-out-quart) both vt-rise-in;
+  }
+
+  ::view-transition-group(article-pointer) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-out-quart);
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* English LTR override */
+:root[lang="en"],
+[lang="en"] {
+  --font-display: "JMH Typewriter", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --body-size: 1rem;
+  --body-leading: 1.7;
+  --h1-size: clamp(2rem, 3.6vw, 2.85rem);
+  --h2-size: clamp(1.5rem, 2.4vw, 2rem);
+  --h3-size: clamp(1.2rem, 1.8vw, 1.45rem);
+}
+
+/* Dark theme — Qistas hierarchy: darkest walnut -> lighter espresso -> lightest wood */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-page: #110e0b;
+    --bg-card: #1e1914;
+    --bg-surface: #2a231b;
+    --bg-elevated: #2a231b;
+    --bg-top: #352c22;
+    --bg-mint-subtle: #182b23;
+    --bg-wood-subtle: #2e2116;
+
+    --text-primary: #f5efe1;
+    --text-secondary: #cbbca4;
+    --text-on-mint: #0e1e17;
+    --text-on-wood: #181410;
+
+    --brand-mint: #6fd0a7;
+    --brand-mint-hover: #8de0bd;
+    --accent-wood: #d79c63;
+    --accent-wood-hover: #e6b482;
+
+    --accent-cyan: #38d9f0;
+    --accent-cyan-bg: #112d33;
+
+    --border-subtle: #3d3226;
+    --border-strong: #857058;
+    --focus-ring: #8de0bd;
+    --shadow-card: 0 2px 10px rgb(0 0 0 / 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #110e0b;
+  --bg-card: #1e1914;
+  --bg-surface: #2a231b;
+  --bg-elevated: #2a231b;
+  --bg-top: #352c22;
+  --bg-mint-subtle: #182b23;
+  --bg-wood-subtle: #2e2116;
+
+  --text-primary: #f5efe1;
+  --text-secondary: #cbbca4;
+  --text-on-mint: #0e1e17;
+  --text-on-wood: #181410;
+
+  --brand-mint: #6fd0a7;
+  --brand-mint-hover: #8de0bd;
+  --accent-wood: #d79c63;
+  --accent-wood-hover: #e6b482;
+
+  --accent-cyan: #38d9f0;
+  --accent-cyan-bg: #112d33;
+
+  --border-subtle: #3d3226;
+  --border-strong: #857058;
+  --focus-ring: #8de0bd;
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+
+/* Forced Colors Mode (Windows High Contrast) */
+@media (forced-colors: active) {
+  :root {
+    --bg-page: Canvas;
+    --bg-card: Canvas;
+    --bg-surface: Canvas;
+    --bg-elevated: Canvas;
+    --bg-top: Canvas;
+    --bg-mint-subtle: Canvas;
+    --bg-wood-subtle: Canvas;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-on-mint: ButtonText;
+    --text-on-wood: ButtonText;
+    --brand-mint: LinkText;
+    --brand-mint-hover: LinkText;
+    --accent-wood: Highlight;
+    --accent-cyan: Highlight;
+    --accent-cyan-bg: Canvas;
+    --border-subtle: CanvasText;
+    --border-strong: CanvasText;
+    --focus-ring: Highlight;
+  }
+}
+
+/* =========================================================
+ * Base Reset & Typography Rules
+ * ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  accent-color: var(--brand-mint);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: var(--heading-weight);
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-block: 0 0.75rem;
+}
+
+h1 { font-size: var(--h1-size); }
+h2 { font-size: var(--h2-size); }
+h3 { font-size: var(--h3-size); }
+
+p {
+  margin-block: 0 1rem;
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--brand-mint);
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  color: var(--brand-mint-hover);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+mark {
+  background: var(--bg-mint-subtle);
+  color: var(--brand-mint);
+  padding: 0.05em 0.35em;
+  border-radius: 0.3rem;
+  border-bottom: 2px solid var(--brand-mint);
+}
+
+/* =========================================================
+ * Shared App Shell (Athar-inspired Sticky Side Nav, No Top Bar)
+ * ========================================================= */
+
+.shell {
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding: 0.85rem 0.75rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+@media (min-width: 40rem) {
+  .shell {
+    padding: 1.25rem 1.15rem 3rem;
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .shell {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 2rem 1.75rem 4rem;
+    gap: 2rem;
+  }
+}
+
+.side-nav {
+  width: 100%;
+  view-transition-name: side-nav;
+}
+
+@media (min-width: 64rem) {
+  .side-nav {
+    width: 16.5rem;
+    flex-shrink: 0;
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.side-nav-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.side-nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.2rem 0.35rem 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (min-width: 64rem) {
+  .side-nav-card {
+    padding: 0.85rem;
+    gap: 0.75rem;
+  }
+
+  .side-nav-top {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .side-nav-brand {
+    padding: 0.35rem 0.5rem 0.65rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+.side-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.brand-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  padding: 0.15rem;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+
+.brand-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.side-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 64rem) {
+  .side-nav-list {
+    flex-direction: column;
+    overflow: visible;
+  }
+}
+
+.side-nav-list li {
+  flex-shrink: 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, transform 180ms var(--ease-out-quart);
+}
+
+.nav-item:hover {
+  background: var(--bg-mint-subtle);
+  color: var(--brand-mint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-item:hover .nav-icon {
+    transform: scale(1.1);
+  }
+
+  .nav-item:active {
+    transform: scale(0.97);
+  }
+}
+
+.nav-item[aria-current="page"] {
+  background: var(--brand-mint);
+  color: var(--text-on-mint);
+  box-shadow: 0 2px 8px rgb(37 111 81 / 0.25);
+}
+
+.nav-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+  transition: transform 180ms var(--ease-out-quart);
+}
+
+.side-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.side-nav-controls-desktop {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .side-nav-controls-mobile {
+    display: none;
+  }
+
+  .side-nav-controls-desktop {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out-quart);
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent-wood);
+  background: var(--bg-wood-subtle);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ctrl-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.95);
+  }
+}
+
+.main-workspace {
+  min-width: 0;
+  flex: 1;
+}
+
+/* =========================================================
+ * Reusable Surface Cards & Buttons
+ * ========================================================= */
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem;
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 40rem) {
+  .card {
+    padding: 1.5rem;
+  }
+}
+
+.card-wood {
+  background: var(--bg-wood-subtle);
+  border: 1px solid var(--accent-wood);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 1rem;
+  border-radius: 0.65rem;
+  background: var(--brand-mint);
+  color: var(--text-on-mint);
+  border: 1px solid transparent;
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 180ms var(--ease-out-quart), box-shadow 180ms ease;
+}
+
+.btn-primary:hover {
+  background: var(--brand-mint-hover);
+  color: var(--text-on-mint);
+  box-shadow: var(--shadow-lift);
+}
+
+.btn-wood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 1rem;
+  border-radius: 0.65rem;
+  background: var(--accent-wood);
+  color: var(--text-on-wood);
+  border: 1px solid transparent;
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 180ms var(--ease-out-quart), box-shadow 180ms ease;
+}
+
+.btn-wood:hover {
+  background: var(--accent-wood-hover);
+  color: var(--text-on-wood);
+  box-shadow: var(--shadow-lift);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary:hover,
+  .btn-wood:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-primary:active,
+  .btn-wood:active {
+    transform: scale(0.96);
+    box-shadow: none;
+  }
+}
+
+.badge-wood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--bg-wood-subtle);
+  color: var(--accent-wood);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.quran-quote {
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border-inline-start: 4px solid var(--accent-wood);
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  font-size: 1.15em;
+  color: var(--text-primary);
+}

@@ -18,36 +18,39 @@ Commissioned website redesign and rebuild for **Mohaffez**, a Windows desktop co
 ## Project Structure
 ```text
 mohaffez/
-├── docs/                  # Architecture, route map, and deployment guide
-├── functions/api/         # Cloudflare Pages Functions (reviews + Telegram webhook)
-├── public/
-│   ├── audio/             # Typewriter scroll and carriage-return bell samples
-│   ├── downloads/         # Windows installer and companion resources
-│   ├── fonts/             # Self-hosted web fonts
-│   └── media/             # Brand assets, banners, and walkthrough slides
-├── src/
-│   ├── components/        # Views, SideNav, ArticleWheel, WalkthroughCarousel, ImageLightbox
-│   ├── content/articles/  # Bilingual Markdown collections (ar/ and en/)
-│   ├── data/              # i18n strings and reviews.json
-│   ├── layouts/           # BaseLayout (RTL/LTR, theme init, View Transitions)
-│   ├── pages/             # Arabic (/) and English (/en/) routes
-│   └── styles/            # Design tokens and base stylesheet
-└── .env.example
+└── website/
+    ├── docs/                  # Architecture, route map, and deployment guide
+    ├── functions/api/         # Cloudflare Pages Functions (reviews + Telegram webhook)
+    ├── public/
+    │   ├── audio/             # Typewriter scroll and carriage-return bell samples
+    │   ├── downloads/         # Windows installer and companion resources
+    │   ├── fonts/             # Self-hosted web fonts
+    │   └── media/             # Brand assets, banners, and walkthrough slides
+    ├── src/
+    │   ├── components/        # Views, SideNav, ArticleWheel, WalkthroughCarousel, ImageLightbox
+    │   ├── content/articles/  # Bilingual Markdown collections (ar/ and en/)
+    │   ├── data/              # i18n strings and reviews.json
+    │   ├── layouts/           # BaseLayout (RTL/LTR, theme init, View Transitions)
+    │   ├── pages/             # Arabic (/) and English (/en/) routes
+    │   └── styles/            # Design tokens and base stylesheet
+    └── .env.example
 ```
 
 ## Local Development
 ```bash
+cd website
 npm install
 npm run dev
 ```
 
 Build and preview:
 ```bash
+cd website
 npm run build
 npm run preview
 ```
 
-See [docs/deployment.md](docs/deployment.md) for deployment configuration and environment variables.
+See [website/docs/deployment.md](website/docs/deployment.md) for deployment configuration and environment variables.
 
 ## Credits & Third-Party Licenses
 - **Parastoo** font by **Saber Rastikerdar** ([SIL Open Font License 1.1](https://openfontlicense.org/))

@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default desktop capabilities for Mohaffez",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "autostart:default",
+    "dialog:default"
+  ]
+}
