@@ -43,7 +43,13 @@ export class RecitationPlayer {
 
     this.audio.addEventListener('error', () => {
       if (!this.isPlaying) return;
-      const failedUrl = this.tracks[this.index]?.url || '';
+      const cur = this.tracks[this.index];
+      // If an optional Basmalah file (ayah === 0) is missing locally, skip straight to ayah 1
+      if (cur?.ayah === 0 && this.index + 1 < this.tracks.length) {
+        this.playIndex(this.index + 1);
+        return;
+      }
+      const failedUrl = cur?.url || '';
       this.stop();
       this.callbacks.onError(failedUrl);
     });

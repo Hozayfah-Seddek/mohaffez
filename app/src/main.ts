@@ -230,7 +230,8 @@ async function buildPagePlaylist(pageNo: number): Promise<AudioTrack[]> {
   for (const row of ayat) {
     const [s, a] = row;
     if (a === 1 && s !== 1 && s !== 9) {
-      const code = `${pad3(s)}000.mp3`;
+      // EveryAyah streams Basmalah as 001001.mp3 (SSS000.mp3 only exists in some local packs)
+      const code = reciter.isOnline ? '001001.mp3' : `${pad3(s)}000.mp3`;
       const url = reciter.isOnline
         ? `${reciter.url}${code}`
         : toLocalAudioUrl(`${reciter.local!.dirPath}/${code}`);

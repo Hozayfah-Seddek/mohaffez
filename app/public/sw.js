@@ -1,6 +1,6 @@
 // Offline-capable service worker for Mohaffez Web App:
 // Network-first for HTML/navigations (never serves stale builds), cache-first for hashed assets & Qur'an JSON.
-const CACHE_NAME = 'mohaffez-v6-16';
+const CACHE_NAME = 'mohaffez-v6-17';
 const PRECACHE = [
   './',
   './index.html',
